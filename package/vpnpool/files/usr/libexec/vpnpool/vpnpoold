@@ -648,7 +648,7 @@ do_reload() {
 		&& { [ ! -e "$XRAY_CONF" ] && [ ! -e "$XRAY_CONF.prev" ] || cmp -s "$XRAY_CONF" "$XRAY_CONF.prev"; }; then
 		log "reload: config unchanged, sing-box keeps running"
 	else
-		rm -f "$DNS_DOWN"; DNS_BAD=0   # perhaps another DNS server was chosen: try it
+		rm -f "$DNS_DOWN"; DNS_BAD=0; DNS_LAST=0   # perhaps another DNS server was chosen: try it
 		start_singbox   # routes stay as they are while it restarts
 		start_guard     # a config that dies at start: drop the node / go back (ROADMAP 4.8)
 	fi
@@ -817,7 +817,10 @@ dns_check() {   # $1 = now (seconds)
 	fi
 	# a dead tunnel is the watchdog's business
 	[ "$ROUTED" = 1 ] && [ "$WD_HEALTHY" != 0 ] || return 0
-	[ $(( $1 - DNS_LAST )) -ge "$DNS_EVERY" ] || return 0
+	# after a failure ask again at the next tick: the devices have no DNS meanwhile
+	if [ "$DNS_BAD" = 0 ] || [ -e "$DNS_DOWN" ]; then
+		[ $(( $1 - DNS_LAST )) -ge "$DNS_EVERY" ] || return 0
+	fi
 	DNS_LAST=$1
 	if dns_ask "$(dns_new_name example.com)"; then
 		DNS_BAD=0

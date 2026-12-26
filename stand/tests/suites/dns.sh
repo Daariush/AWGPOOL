@@ -23,7 +23,7 @@ end
 gen w > "$DW/wg.json"
 begin "dns/wireguard-nodes-lookups-do-not-hang-on-the-node-in-use"
 expect_jq "own group, checked by address" "$(cat "$DW/wg.json")" \
-	'.dns.final=="dns-own" and any(.dns.servers[]; .tag=="dns-own" and .detour=="dns-nodes") and any(.outbounds[]; .tag=="dns-nodes" and .url=="http://1.1.1.1/" and (.outbounds|length)==2)'
+	'.dns.final=="dns-own" and any(.dns.servers[]; .tag=="dns-own" and .detour=="dns-nodes" and .server=="1.1.1.1") and any(.outbounds[]; .tag=="dns-nodes" and .url=="http://1.1.1.1/" and (.outbounds|length)==2)'
 expect_true "sing-box takes it" sing-box check -c "$DW/wg.json"
 end
 _bad=""; _n=0
@@ -83,6 +83,45 @@ expect_eq "a bare name" "$(asked printer)" router
 expect_eq "an address backwards" "$(asked 5.1.168.192.in-addr.arpa ptr)" router
 end
 . $LX/lib.sh
+# the VPN's DNS given by NAME (NextDNS), with a provider that answers every name falsely (127.0.0.2
+# = 192.0.2.53): the name must be looked up through the VPN. 5304 stands for 'dns-own'.
+kill "$_p2" 2>/dev/null; wait "$_p2" 2>/dev/null
+cat > "$DW/own.json" <<'EOF'
+{"log":{"level":"error"},"dns":{"servers":[{"type":"local","tag":"l"}],"rules":[{"action":"predefined","answer":["x.example. IN A 127.0.0.1"]}]},
+ "inbounds":[{"type":"direct","tag":"o","listen":"127.0.0.1","listen_port":5304}],"outbounds":[{"type":"direct","tag":"direct"}],
+ "route":{"rules":[{"inbound":["o"],"action":"hijack-dns"}],"final":"direct","default_domain_resolver":"l"}}
+EOF
+sing-box run -c "$DW/own.json" -D "$DW" > "$DW/own.log" 2>&1 & _p3=$!
+named() {   # <nodes file>: the app with a DNS named vpndns.example; WireGuard played by a socks node
+	choose vpn_server=vpndns.example:5302
+	gen "$1" | jq '(.inbounds[] | select(.tag=="dns-in")) |= (.listen="127.0.0.1" | .listen_port=53)
+		| (.dns.servers |= map(if .tag=="dns-own" then {type:"udp",tag,server:"127.0.0.1",server_port:5304,detour} else . end))
+		| .outbounds += [(.endpoints // [])[] | {type:"socks",tag,server:"127.0.0.1",server_port:5303}] | del(.endpoints)' > "$DW/named.json"
+	sing-box run -c "$DW/named.json" -D "$DW" > "$DW/named.log" 2>&1 & _p2=$!
+	sleep 2
+}
+for _f in n w; do
+	named $_f
+	begin "dns/server-by-name-is-found-past-a-lying-provider-$_f"
+	expect_eq "a site through the VPN" "$(asked www.youtube.com)" vpn
+	expect_true "the daemon's question reaches the chosen server" sh -c '. /usr/libexec/vpnpool/lib.sh; dns_ask "$(dns_new_name example.com)"'
+	end
+	kill "$_p2" 2>/dev/null; wait "$_p2" 2>/dev/null
+done
+# WireGuard nodes and a chosen server that is silent: sing-box's own lookups (the checks of the
+# nodes) still work, and the daemon sees that the chosen one is silent
+choose vpn_server=127.0.0.1:5399
+gen w | jq '(.dns.servers |= map(if .tag=="dns-own" then {type:"udp",tag,server:"127.0.0.1",server_port:5304,detour} else . end))
+	| .outbounds += [.endpoints[] | {type:"socks",tag,server:"127.0.0.1",server_port:5303}] | del(.endpoints)' > "$DW/silent.json"
+sing-box run -c "$DW/silent.json" -D "$DW" > "$DW/silent.log" 2>&1 & _p2=$!
+sleep 2
+begin "dns/a-silent-server-does-not-take-the-vpn-down"
+expect_true "sing-box finds the names of its checks" sh -c '. /usr/libexec/vpnpool/lib.sh; dns_ask "$(dns_new_name checks.example)"'
+expect_true "the daemon is told the truth about the chosen one" sh -c '. /usr/libexec/vpnpool/lib.sh; ! dns_ask "$(dns_new_name example.com)"'
+end
+kill "$_p2" "$_p3" 2>/dev/null; wait "$_p2" "$_p3" 2>/dev/null
+sing-box run -c "$DW/app.json" -D "$DW" > "$DW/app.log" 2>&1 & _p2=$!
+sleep 2
 begin "dns/dns_ask-tells-an-answer-from-silence"
 expect_true "both servers answer" sh -c '. /usr/libexec/vpnpool/lib.sh; dns_ask "$(dns_new_name example.com)" && dns_ask "$(dns_new_name ir)"'
 kill "$_p1"; wait "$_p1" 2>/dev/null
@@ -133,8 +172,8 @@ reset_state
 	dns_ask() { [ -e "$DW/answers" ]; }
 	: > "$DW/ups"; rm -f "$DW/answers"; ROUTED=1; WD_HEALTHY=1
 	st() { [ -e "$DNS_DOWN" ] && echo down || echo ok; }
-	dns_check 100; dns_check 130; dns_check 200; echo "two $(st)"
-	dns_check 300; echo "three $(st) $(wc -l < "$DW/ups")"
+	dns_check 100; dns_check 115; echo "two $(st)"
+	dns_check 130; echo "three $(st) $(wc -l < "$DW/ups")"
 	: > "$DW/answers"; dns_check 400; echo "back $(st) $(wc -l < "$DW/ups")"
 	rm -f "$DW/answers"; WD_HEALTHY=0; dns_check 500; dns_check 600; dns_check 700; echo "deadtunnel $(st)"
 	WD_HEALTHY=1; : > "$DNS_DOWN"; uci set vpnpool.main.dns_split=0; dns_check 750; echo "off $(st)"; uci set vpnpool.main.dns_split=1

@@ -14,7 +14,7 @@
 
 import { readfile, writefile, stat } from 'fs';
 import { cursor } from 'uci';
-import { VALID_COMMUNITY, IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, list_path, dns_choice } from './common.uc';
+import { VALID_COMMUNITY, IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, list_path, dns_choice, DNS_OWN } from './common.uc';
 
 let nodes_path = ARGV[0];
 let nodes = nodes_path ? json(readfile(nodes_path)) : [];
@@ -464,12 +464,16 @@ if (dns_strategy != 'off')
 //   'dns-direct' the server chosen for sites that open directly
 //   'dns-vpn'    the server chosen for sites that open through the VPN, asked through the VPN
 if (dns_split) {
+	let is_name = (h) => !match(h, /^[0-9.]+$/) && index(h, ':') < 0;
 	function dns_server(tag, c, detour) {
 		let s = { type: { udp: 'udp', dot: 'tls', doh: 'https' }[c.proto], tag: tag, server: c.server };
 		if (c.port) s.server_port = c.port;
 		if (c.path) s.path = c.path;
 		if (c.name) s.tls = { enabled: true, server_name: c.name };
-		if (!match(c.server, /^[0-9.]+$/) && index(c.server, ':') < 0) s.domain_resolver = 'local';
+		// a server given by name (NextDNS, one's own): the provider may answer its name falsely, and
+		// then no site at all would open. Asked through the VPN; only Iranian names at the provider.
+		if (is_name(c.server))
+			s.domain_resolver = match(c.server, /\.ir$/i) ? 'local' : 'dns-own';
 		if (detour) s.detour = detour;
 		return s;
 	}
@@ -481,14 +485,17 @@ if (dns_split) {
 	// sing-box itself looks names up for AmneziaWG / WireGuard nodes (the others do it at the exit),
 	// the checks of the nodes included. Those lookups must not hang on the node in use: with that
 	// one dead every check would fail and no other node could take over. Hence a group of their own,
-	// kept alive by an ADDRESS, not a name.
-	let own_dns = 'dns-vpn';
+	// kept alive by an ADDRESS, not a name. Nor on the DNS chosen for the devices: if that one does
+	// not answer, every node would look dead and the VPN would go down with it. Hence 'dns-own': a
+	// fixed server, by address, which also finds the chosen servers given by name.
+	let own_dns = 'dns-vpn', own_via = 'proxy';
 	if (length(endpoints)) {
 		push(outbounds, { type: 'urltest', tag: 'dns-nodes', outbounds: auto_tags, url: 'http://1.1.1.1/',
 			interval: fo_interval + 's', tolerance: fo_tol });
-		push(servers, dns_server('dns-own', vpn, 'dns-nodes'));
-		own_dns = 'dns-own';
+		own_dns = 'dns-own'; own_via = 'dns-nodes';
 	}
+	if (own_dns == 'dns-own' || is_name(vpn.server) || (dir && is_name(dir.server)))
+		push(servers, dns_server('dns-own', { ...DNS_OWN, proto: 'doh' }, own_via));
 
 	// names only dnsmasq knows: the local domain, host names, what the user added to the router's DNS
 	let local = { lan: 1, local: 1, 'in-addr.arpa': 1, 'ip6.arpa': 1 };
@@ -509,6 +516,8 @@ if (dns_split) {
 	// only site lists: an address list can't match a question
 	let sites = (files) => filter(lists(files), (f) => index(f, 'geosite-') == 0);
 	let dr = [
+		// the daemon's question "does the chosen server answer" (lib.sh dns_new_name)
+		{ domain_regex: [ '^c[0-9a-f]{8}\\.example\\.com$' ], server: 'dns-vpn' },
 		{ inbound: IN, domain_suffix: keys(local), server: 'local' },
 		{ inbound: IN, domain_regex: [ '^[^.]+$' ], server: 'local' }
 	];

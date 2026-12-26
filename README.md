@@ -295,7 +295,9 @@ Each server can be asked by plain UDP, DoH or DoT. Blocked addresses get "no suc
   off or down, when the VPN's DNS server doesn't answer three times in a row (not with the kill-switch), or when podkop
   is running on the router.
 - The names of the VPN servers themselves are always looked up with the router's own DNS, so a wrong choice here can't
-  stop the VPN.
+  stop the VPN. Nor do sing-box's own lookups depend on it: they go to Cloudflare through the VPN.
+- A server given by name (NextDNS: DoH, `https://dns.nextdns.io/<your id>`) is found through the VPN as well, so a
+  provider that answers its name falsely doesn't matter. Names ending in `.ir` are looked up at the provider.
 
 ---
 
