@@ -334,7 +334,8 @@ LuCI (5 вкладок) ── ubus/rpcd ── vpnpoold (ucode + shell, procd)
 ```
 
 Управляющая часть наша, передачу данных делает sing-box. Маршрутизация — по SNI, без
-fake-IP и без перехвата dnsmasq.
+fake-IP. Пока маршрутизация включена, DNS-запросы LAN перенаправляются в sing-box (`dns_split`); настройки dnsmasq
+не меняются.
 
 </details>
 
@@ -361,7 +362,10 @@ fake-IP и без перехвата dnsmasq.
 | `favorites_only` | `0` | Автовыбор только среди избранных узлов |
 | `dead_filter` / `dead_filter_strikes` / `dead_filter_tries` | `1` / `3` / `3` | Фильтр авто-пула по сервисам, провалов до исключения, повторов за цикл |
 | `ipv6` | `block` | `block` — IPv6 закрыт; `off` — IPv6 не трогаем |
-| `killswitch` / `dns_protect` | `0` / `0` | Закрытый IPv4 в режиме `exclude` / DNS-запросы LAN к внешним серверам — через туннель (запросы через dnsmasq роутера по-прежнему уходят провайдеру) |
+| `killswitch` / `dns_protect` | `0` / `0` | Закрытый IPv4 в режиме `exclude` / DNS-запросы LAN к внешним серверам — через туннель; нужно только при `dns_split` `0` |
+| `dns_split` / `dns_port` | `1` / `1607` | На DNS-запросы LAN отвечает sing-box через серверы ниже / его локальный порт |
+| `dns_direct`, `dns_direct_proto`, `dns_direct_server` | `provider`, `udp`, — | DNS для прямых сайтов: `provider` / `google` / `cloudflare` / `quad9` / `opendns` / `shecan` / `custom`; `udp` / `doh` / `dot`; адрес для `custom` |
+| `dns_vpn`, `dns_vpn_proto`, `dns_vpn_server` | `cloudflare`, `doh`, — | DNS для сайтов через VPN: то же без `provider` и `shecan` |
 | `client_mode` | `all` | `all` / `exclude` / `include` по устройствам |
 | `antidpi` | `off` | `off` / `on` (`tls_fragment`) / `aggressive` (+ `tls_record_fragment`) |
 | `adaptive_routing` / `adaptive_max_per_run` | `0` / `8` | Поиск доменов, заблокированных напрямую |

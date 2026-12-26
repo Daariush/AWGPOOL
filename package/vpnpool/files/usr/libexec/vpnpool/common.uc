@@ -60,6 +60,50 @@ const OLD_COMMUNITY = {
 };
 // a switch that is on unless the config says '0'
 function on_opt(u, name) { return ('' + (u.get('vpnpool', 'main', name) ?? '1')) != '0'; }
+// ---- DNS of the devices (uci main.dns_split, on unless '0'; generator.uc, route.sh) ----
+// Ready-made servers: udp / dot / doh -> { server, name (of the certificate) }. By address, so no
+// other DNS is needed to find them; Shecan publishes its encrypted service by name only (.ir: the
+// provider's DNS answers for it).
+const DNS_SERVERS = {
+	google:     { udp: { server: '8.8.8.8' }, dot: { server: '8.8.8.8', name: 'dns.google' }, doh: { server: '8.8.8.8', name: 'dns.google' } },
+	cloudflare: { udp: { server: '1.1.1.1' }, dot: { server: '1.1.1.1', name: 'cloudflare-dns.com' }, doh: { server: '1.1.1.1', name: 'cloudflare-dns.com' } },
+	quad9:      { udp: { server: '9.9.9.9' }, dot: { server: '9.9.9.9', name: 'dns.quad9.net' }, doh: { server: '9.9.9.9', name: 'dns.quad9.net' } },
+	opendns:    { udp: { server: '208.67.222.222' }, dot: { server: '208.67.222.222', name: 'dns.opendns.com' }, doh: { server: '146.112.41.2', name: 'doh.opendns.com' } },
+	shecan:     { udp: { server: '178.22.122.100' }, dot: { server: 'free.shecan.ir' }, doh: { server: 'free.shecan.ir' } }
+};
+const DNS_PROTOS = [ 'udp', 'doh', 'dot' ];
+// A server typed by hand -> { server, port, path } | null.
+//   udp / dot: an address or a name, with :port if it is not the usual one ([v6]:port);
+//   doh: https://name/path, or just the name (then /dns-query)
+function dns_custom(proto, v) {
+	let s = trim('' + (v ?? '')), path = null;
+	if (!length(s) || length(s) > 253) return null;
+	if (proto == 'doh') {
+		let m = match(s, /^(https:\/\/)?([^\/?#@]+)(\/[A-Za-z0-9._~%\/-]*)?$/i);
+		if (!m) return null;
+		s = m[2]; path = length(m[3] ?? '') > 1 ? m[3] : null;
+	}
+	let host = s, port = null, m;
+	if ((m = match(s, /^\[([0-9A-Fa-f:.]+)\](:([0-9]{1,5}))?$/))) { host = m[1]; port = m[3]; }
+	else if ((m = match(s, /^([^:]+):([0-9]{1,5})$/))) { host = m[1]; port = m[2]; }
+	if (port != null && (int(port) < 1 || int(port) > 65535)) return null;
+	if (index(host, ':') >= 0) { if (type(iptoarr(host)) != 'array') return null; }
+	else if (match(host, /^[0-9.]+$/)) { if (!match(host, /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) || type(iptoarr(host)) != 'array') return null; }
+	else if (!match(host, /^([A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?\.)+[A-Za-z0-9-]{2,63}$/)) return null;
+	return { server: host, port: port != null ? int(port) : null, path: path };
+}
+// The chosen DNS of one kind ('direct' | 'vpn') -> { proto, server, port, path, name } | null = the
+// provider's own. A choice that can't be used falls back to the default of its kind.
+const DNS_DEFAULT = { direct: 'provider', vpn: 'cloudflare' };
+const DNS_PROTO_DEFAULT = { direct: 'udp', vpn: 'doh' };
+function dns_choice(u, kind) {
+	let o = (n) => u.get('vpnpool', 'main', 'dns_' + kind + n);
+	let which = o('') ?? DNS_DEFAULT[kind], proto = o('_proto');
+	if (!(proto in DNS_PROTOS)) proto = DNS_PROTO_DEFAULT[kind];
+	let r = (which == 'custom') ? dns_custom(proto, o('_server')) : DNS_SERVERS[which]?.[proto];
+	if (!r && kind == 'vpn') r = DNS_SERVERS[DNS_DEFAULT.vpn][proto];
+	return r ? { proto: proto, server: r.server, port: r.port, path: r.path, name: r.name } : null;
+}
 // the files the config needs, without repeats
 function needed_lists(u) {
 	let seen = {};
@@ -434,6 +478,6 @@ function sub_headers(u) {
 }
 
 export { DEFAULT_UAS, HWID_RE, DEV_RE, UA_RE, sub_device, sub_device_auto, sub_headers, sub_uas, sub_report, sub_why, sub_why_better, VALID_COMMUNITY, OLD_COMMUNITY,
-	IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, needed_lists, list_path, lists_state, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
+	IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, needed_lists, list_path, lists_state, DNS_DEFAULT, DNS_PROTO_DEFAULT, dns_custom, dns_choice, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
 	CONF_DIR, RUN_DIR, FAV_MAP, SUBS_META, SCHEMA, is_id, subs_of, sub_name_for, fav_read, fav_write, live_nodes, node_lookup, link_of,
 	SB_STOCK, SB_AWG, ENGINE_CAP, sb_version_mm, engine_cap, engine_select };

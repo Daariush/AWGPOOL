@@ -68,7 +68,19 @@ config vpnpool 'main'
 	# the LAN is blocked, not leaked); in full-tunnel (exclude) mode every LAN port is
 	# marked. Off: a dead tunnel takes routing down and the LAN falls back to direct.
 	option killswitch '0'
-	# DNS-leak guard: route LAN DNS through the tunnel (opt-in)
+	# DNS of the devices while the VPN routing is up: sites that open directly are looked up at
+	# dns_direct, sites that open through the VPN at dns_vpn, asked through the VPN. '0' = the
+	# router's DNS answers everything (providers in Iran give false addresses of blocked sites).
+	#   dns_direct  provider | google | cloudflare | quad9 | opendns | shecan | custom
+	#   dns_vpn                google | cloudflare | quad9 | opendns | custom
+	#   *_proto     udp | doh | dot        *_server  the address for 'custom'
+	option dns_split '1'
+	option dns_direct 'provider'
+	option dns_direct_proto 'udp'
+	option dns_vpn 'cloudflare'
+	option dns_vpn_proto 'doh'
+	# DNS-leak guard: route LAN DNS aimed at outside resolvers through the tunnel (opt-in; only
+	# matters with dns_split '0')
 	option dns_protect '0'
 	# Per-client routing: all | exclude (listed bypass) | include (only listed).
 	# Clients are IPv4 addresses, e.g.:  list client '192.168.1.50'

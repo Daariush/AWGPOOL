@@ -230,10 +230,10 @@ ctl route-delete-then-add daemon fail 'daemon/route-up-atomic-idempotent ;daemon
 ctl route-failure-deletes-table daemon fail 'daemon/route-refused-reapply-keeps-old-table ' \
 	"$LIBX/route.sh" '	if nft list table inet vpnpool >/dev/null 2>&1; then' '	nft delete table inet vpnpool 2>/dev/null; if nft list table inet vpnpool >/dev/null 2>&1; then'
 ctl route-no-killswitch-fallback daemon fail 'daemon/route-refused-no-table-killswitch-blocks ' \
-	"$LIBX/route.sh" '		if apply_table "" "" "$V6" || apply_table "" "" ""; then' '		if false; then'
+	"$LIBX/route.sh" '		if apply_table "" "" "$V6" "" || apply_table "" "" "" ""; then' '		if false; then'
 # review B: IPv6 guard left out of the transaction
 ctl ipv6-guard-dropped daemon fail 'daemon/route-up-atomic-idempotent ' \
-	"$LIBX/route.sh" 'if apply_table "$CLIENT_SET" "$CLIENT_RULE" "$V6"; then' 'if apply_table "$CLIENT_SET" "$CLIENT_RULE" ""; then'
+	"$LIBX/route.sh" 'if apply_table "$CLIENT_SET" "$CLIENT_RULE" "$V6" "$DNS_CHAIN"; then' 'if apply_table "$CLIENT_SET" "$CLIENT_RULE" "" "$DNS_CHAIN"; then'
 ctl clash-delay-criterion-broken daemon fail 'daemon/alive-criterion ;daemon/nodecheck-wan-up-strikes-dead-node ;daemon/nodecheck-strikes-say-when-and-which-host ' \
 	"$LIBX/lib.sh" 'clash_delay_alive() { case "$1" in *' 'clash_delay_alive() { return 0; case "$1" in *'
 ctl power-off-stops-everything tgbot fail 'tgbot/power-off-keeps-bot ' \
@@ -1021,6 +1021,13 @@ ctl ui4-pages-text-as-archive ui-pages fail 'FAIL - settings: a text copy of an 
 # the guard has no exception for the Diagnostics page: a technical word in its text is caught
 ctl ui4-diag-technical-label uitext fail 'uitext/real-app-no-new-violations ;uitext/stale-baseline-line-fails ' \
 	"$VIEW/diagnostics.js" "_('Port that receives the routed traffic')" "_('tproxy port that receives the routed traffic')"
+# ---- dns: the DNS servers of the devices
+ctl dns-ir-asked-through-vpn dns fail 'dns/who-is-asked ' \
+	"$LIBX/generator.uc" "direct_dns = 'dns-direct';" "direct_dns = 'dns-vpn';"
+ctl dns-flag-ignored dns fail 'dns/redirect-only-when-it-can-be-answered ' \
+	"$LIBX/route.sh" ' && [ ! -e "$DNS_DOWN" ]' ''
+ctl dns-custom-without-address dns fail 'dns/set_config ;dns/status ' \
+	"$LIBX/api.uc" "if (val(k) == 'custom' && " "if (false && "
 wait
 for n in $NC_ORDER; do
 	o="$TMPBASE/$n.out"

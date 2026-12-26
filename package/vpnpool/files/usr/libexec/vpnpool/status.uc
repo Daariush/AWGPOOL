@@ -17,7 +17,7 @@
 
 import { readfile, stat, lsdir, popen, access, open } from 'fs';
 import { cursor } from 'uci';
-import { read_json, mask_url, mask_token, str_key, as_list, SB_AWG, engine_cap,
+import { DNS_DEFAULT, DNS_PROTO_DEFAULT, read_json, mask_url, mask_token, str_key, as_list, SB_AWG, engine_cap,
 	is_id, subs_of, fav_read, sub_device_auto, DEFAULT_UAS, lists_state } from './common.uc';
 
 const SB = '/tmp/vpnpool';
@@ -440,6 +440,13 @@ printf('%J\n', {
 		ipv6: o('ipv6', 'block'),
 		killswitch: o('killswitch', '0') == '1',
 		dns_protect: o('dns_protect', '0') == '1',
+		dns_split: o('dns_split', '1') != '0',
+		dns_direct: o('dns_direct', DNS_DEFAULT.direct),
+		dns_direct_proto: o('dns_direct_proto', DNS_PROTO_DEFAULT.direct),
+		dns_direct_server: o('dns_direct_server', ''),
+		dns_vpn: o('dns_vpn', DNS_DEFAULT.vpn),
+		dns_vpn_proto: o('dns_vpn_proto', DNS_PROTO_DEFAULT.vpn),
+		dns_vpn_server: o('dns_vpn_server', ''),
 		iran_direct: o('iran_direct', '1') != '0',
 		block_ads: o('block_ads', '1') != '0',
 		block_malware: o('block_malware', '1') != '0',

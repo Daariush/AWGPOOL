@@ -89,7 +89,8 @@ return view.extend({
 
 	// ---- checks
 	checksBody: function(d) {
-		var s = obj(d.service), n = obj(d.network), c = obj(d.coexist);
+		var s = obj(d.service), n = obj(d.network), c = obj(d.coexist), q = obj(d.dns);
+		var dns = function(v) { return v == null ? common.badge(_('not checked'), 'muted') : okBadge(v, _('answers'), _('does not answer')); };
 		return [
 			rows([
 				row(_('The service is turned on'), okBadge(s.enabled, _('yes'), _('no'))),
@@ -97,6 +98,10 @@ return view.extend({
 				row(_('Traffic goes through the VPN'), okBadge(s.routing, _('yes'), _('no'))),
 				row(_('Starts with the router'), okBadge(s.autostart, _('yes'), _('no'))),
 				row(_('The VPN engine answers'), s.running ? okBadge(s.clash_api_ok, _('yes'), _('no')) : common.badge(_('the service is not running'), 'muted')),
+				row(_('DNS of the devices'), !q.on ? common.badge(_('the router\'s own'), 'muted')
+					: q.active ? common.badge(_('as chosen in Settings'), 'ok') : common.badge(_('the router\'s own for now'), 'warn')),
+				q.on ? row(_('DNS for sites through the VPN'), dns(q.vpn)) : null,
+				q.on ? row(_('DNS for Iranian sites'), dns(q.direct)) : null,
 				row(_('Internet without the VPN'), okBadge(n.internet, _('works'), _('does not work'))),
 				row(_('Exit without the VPN'), (n.direct_ip || n.direct_country) ? [ n.direct_country, n.direct_ip ].filter(Boolean).join(', ') : _('unknown')),
 				row(_('podkop on this router'), infoBadge(c.podkop_running || c.podkop_table, _('found'), _('not found'))),
@@ -171,6 +176,7 @@ return view.extend({
 				row(_('Port that receives the routed traffic'), p.tproxy_port, 'tproxy_port'),
 				row(_('Port for checks through the VPN'), p.test_port, 'test_port'),
 				row(_('Port for testing one node'), p.node_test_port, 'node_test_port'),
+				row(_('Port that answers DNS lookups'), p.dns_port, 'dns_port'),
 				row(_('Mark of the routed traffic'), p.fwmark, 'fwmark'),
 				row(_('Routing table and its priority'), shown(p.route_table) + ' / ' + shown(p.route_priority), 'route_table / route_priority'),
 				row(_('Engine control address'), p.clash_api, 'clash_api'),
