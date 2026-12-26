@@ -1030,6 +1030,8 @@ ctl dns-custom-without-address dns fail 'dns/set_config ;dns/status ' \
 	"$LIBX/api.uc" "if (val(k) == 'custom' && " "if (false && "
 ctl rules-now-only-old rules fail 'rules/update-now-asks-for-every-list ;rules/update-now-says-what-came-and-what-failed ' \
 	"$LIBX/rules.sh" 'if [ -n "$RESULT" ] || [ ! -s' 'if [ ! -s'
+ctl dns-name-asked-at-the-provider dns fail 'dns/server-by-name-is-found-past-a-lying-provider-n ;dns/server-by-name-is-found-past-a-lying-provider-w ' \
+	"$LIBX/generator.uc" "? 'local' : 'dns-own';" "? 'local' : 'local';"
 wait
 for n in $NC_ORDER; do
 	o="$TMPBASE/$n.out"

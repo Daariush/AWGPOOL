@@ -71,6 +71,8 @@ const DNS_SERVERS = {
 	opendns:    { udp: { server: '208.67.222.222' }, dot: { server: '208.67.222.222', name: 'dns.opendns.com' }, doh: { server: '146.112.41.2', name: 'doh.opendns.com' } },
 	shecan:     { udp: { server: '178.22.122.100' }, dot: { server: 'free.shecan.ir' }, doh: { server: 'free.shecan.ir' } }
 };
+// sing-box's own lookups (generator.uc 'dns-own'), whatever is chosen for the devices
+const DNS_OWN = DNS_SERVERS.cloudflare.doh;
 const DNS_PROTOS = [ 'udp', 'doh', 'dot' ];
 // A server typed by hand -> { server, port, path } | null.
 //   udp / dot: an address or a name, with :port if it is not the usual one ([v6]:port);
@@ -484,6 +486,6 @@ function sub_headers(u) {
 }
 
 export { DEFAULT_UAS, HWID_RE, DEV_RE, UA_RE, sub_device, sub_device_auto, sub_headers, sub_uas, sub_report, sub_why, sub_why_better, VALID_COMMUNITY, OLD_COMMUNITY,
-	IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, needed_lists, list_path, lists_state, DNS_DEFAULT, DNS_PROTO_DEFAULT, dns_custom, dns_choice, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
+	IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, needed_lists, list_path, lists_state, DNS_DEFAULT, DNS_PROTO_DEFAULT, dns_custom, dns_choice, DNS_OWN, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
 	CONF_DIR, RUN_DIR, FAV_MAP, SUBS_META, SCHEMA, is_id, subs_of, sub_name_for, fav_read, fav_write, live_nodes, node_lookup, link_of,
 	SB_STOCK, SB_AWG, ENGINE_CAP, sb_version_mm, engine_cap, engine_select };
