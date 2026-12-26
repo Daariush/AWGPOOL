@@ -48,6 +48,7 @@ var METHODS = {
 	unlock_result:    { params: [] },
 	probe_result:     { params: [] },
 	speedtest_result: { params: [] },
+	rules_result:     { params: [], future: true },
 	analyze:          { params: [ 'text' ], future: true },
 	// write
 	set_enabled:      { params: [ 'enabled' ], write: true },
@@ -76,6 +77,7 @@ var METHODS = {
 	add_auto_domain:  { params: [ 'domain' ], write: true },
 	del_auto_domain:  { params: [ 'domain' ], write: true },
 	run_adaptive:     { params: [], write: true },
+	rules_update:     { params: [], write: true, future: true },
 	set_domains:      { params: [ 'domains' ], write: true },
 	set_communities:  { params: [ 'communities' ], write: true },
 	set_option:       { params: [ 'name', 'value' ], write: true },
@@ -1259,6 +1261,36 @@ return baseclass.extend({
 			return Date.now() - idleSince >= grace;
 		}, { timeout: opts.timeout, interval: interval, method: opts.method, args: opts.args })
 			.then(function(st) { return { done: done, status: st }; });
+	},
+
+	/**
+	 * Poll a background job's result method (speedtest_result / unlock_result / probe_result /
+	 * rules_result) until it no longer runs. A reply ok:false is the job's own result (rejects
+	 * with it); only connection hiccups are retried. Rejects common.Error('timeout') after
+	 * `timeout` ms.
+	 */
+	pollResult: function(method, timeout, interval) {
+		var self = this;
+		interval = interval || 2000;
+		var deadline = Date.now() + (timeout || 90000);
+		return new Promise(function(resolve, reject) {
+			function next() {
+				if (Date.now() + interval > deadline) return reject(new self.Error('timeout', method));
+				window.setTimeout(step, interval);
+			}
+			function step() {
+				self.call(method, {}, { quiet: true }).then(function(r) {
+					if (r && r.running) return next();
+					if (r && r.code === 'idle') return reject(new self.Error('failed', method, r));
+					resolve(r);
+				}, function(e) {
+					if (e instanceof self.Error && e.reply) return reject(e);
+					if (e instanceof self.Error && (e.code === 'connection' || e.code === 'timeout')) return next();
+					reject(e);
+				});
+			}
+			next();
+		});
 	},
 
 	/** Page title (same markup as the old i18n.header(), so a view can drop vpnpool.i18n). */

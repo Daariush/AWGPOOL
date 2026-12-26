@@ -125,6 +125,7 @@ c_idle() { expect_jq "idle" "$R" '.running==false'; }
 M unlock_result '{}' - - c_idle - -
 M probe_result '{}' - - c_idle - -
 M speedtest_result '{}' - - c_idle - -
+M rules_result '{}' - - c_idle - -
 
 # ---------------- write methods ----------------
 c_set_enabled() {
@@ -277,6 +278,8 @@ M del_auto_domain '{"domain":"example.com"}' USR1 - c_del_auto_domain '{"domain"
 s_run_adaptive() { uci set vpnpool.main.adaptive_routing=1; uci commit vpnpool; }
 b_run_adaptive() { uci set vpnpool.main.adaptive_routing=0; uci commit vpnpool; }
 M run_adaptive '{}' - - c_started '{}' -
+
+M rules_update '{}' - - c_started - -
 
 c_set_domains() { expect_eq "domains" "$(ulist vpnpool.routing.domain | tr '\n' ' ')" 'a.example b.example '; }
 M set_domains '{"domains":["a.example","b.example"]}' USR1 - c_set_domains '{"domains":["bad domain!"]}' -

@@ -92,6 +92,12 @@ function siteName(v) {
 	return s;
 }
 
+// "Last checked: …" of the lists on the router (status.lists)
+function listsChecked(ls) {
+	if (!ls || !(ls.checked_at > 0)) return _('There are no lists on the router yet.');
+	return _('Last updated: %s').format(new Date(ls.checked_at * 1000).toLocaleString());
+}
+
 // A choice of a radio-card option: a bold title and a line under it (our own texts)
 function card(title, text) {
 	return E('span', { 'class': 'vp-card-text' }, [ E('b', {}, [ txt(title) ]), E('small', {}, [ txt(text) ]) ]);
@@ -174,6 +180,20 @@ return view.extend({
 		]);
 	},
 
+	// "Update now": all lists again, whatever their age -> what to say about it
+	updateLists: function() {
+		// an update that is already running is as good as ours
+		return common.call('rules_update', {}, { quiet: true }).then(function() {
+			return common.pollResult('rules_result', 600000);
+		}).then(function(r) {
+			var bad = ((r && r.failed) || []).length, all = +(r && r.total) || 0;
+			if (bad && bad >= all) return _('The lists could not be downloaded. The ones on the router stay in use; try again when the VPN is on.');
+			if (bad) return _('Updated %d of %d lists. The others could not be downloaded; the router will try again by itself.').format(all - bad, all);
+			return (+r.changed ? _('All %d lists are up to date, new versions came for %d.').format(all, +r.changed)
+				: _('All %d lists are up to date, nothing new.').format(all));
+		});
+	},
+
 	// "A site does not open?": the site goes into "Your sites" (saved with the page)
 	addSite: function(input, msg) {
 		var d = siteName(input.value);
@@ -196,6 +216,7 @@ return view.extend({
 		var st = (data && data[0]) || {};
 		var leases = (data && data[1] && Array.isArray(data[1].leases)) ? data[1].leases : [];
 		var fd = common.formData(FIELDS, st);
+		fd.update = {};   // a section without settings
 		var m = new form.JSONMap(fd, null, null);
 		var s, o;
 
@@ -248,6 +269,22 @@ return view.extend({
 				o.default = '0';
 			});
 		});
+
+		// ---- where the lists come from
+		s = m.section(form.NamedSection, 'update', 'update', _('Updating the lists'),
+			_('The lists of Iranian sites and addresses, of blocked ones and the ready-made lists come from the Iran-sing-box-rules project by Chocolate4U on GitHub. The router updates them by itself once a day.'));
+		o = s.option(Action, 'lists_now', '');
+		o.build = function() {
+			var msg = E('div', { 'class': 'vp-hint', 'aria-live': 'polite' }, [ txt(listsChecked(ls)) ]);
+			var btn = E('button', { 'class': 'btn cbi-button cbi-button-action vp-lists-now', 'type': 'button', 'click': function(ev) {
+				ev.preventDefault();
+				btn.disabled = true;
+				msg.textContent = _('Downloading the lists…');
+				self.updateLists().then(function(text) { msg.textContent = text; }, function(e) { msg.textContent = common.errorText(e); })
+					.then(function() { btn.disabled = false; });
+			} }, [ txt(_('Update now')) ]);
+			return E('div', {}, [ btn, msg ]);
+		};
 
 		// ---- your sites
 		s = m.section(form.NamedSection, 'sites', 'sites', _('Your sites'));

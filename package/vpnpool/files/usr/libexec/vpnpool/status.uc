@@ -410,7 +410,7 @@ printf('%J\n', {
 	manual_nodes: as_list(M.manual_node, true),
 	auto_domains: as_list(RT.auto_domain, true),
 	communities: as_list(RT.community, true),
-	lists: lists_state(U),   // {needed, present, kb}: the site / address lists (rules.sh)
+	lists: lists_state(U),   // {needed, present, kb, checked_at}: the site / address lists (rules.sh)
 	// ---- legacy fields of the older screens (stage 7 drops them): tags instead of ids, one
 	// "primary" subscription (the first one that takes every node), extra ones, pick sources
 	subscription: primary ? { url: primary.url, expire: primary.expire, used: primary.used ?? 0, total: primary.total ?? 0 }

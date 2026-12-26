@@ -480,6 +480,31 @@ test('routing: "Search now" only once the automatic search is saved', async (S) 
 	eq(calls(P2, 'run_adaptive').length, 1, 'the search started');
 });
 
+test('routing: "Update now" downloads the lists and says how it went; unsaved changes stay', async (S) => {
+	const at = 1798000000;
+	let reply = { ok: true, code: 'done', running: false, total: 8, changed: 2, failed: [] };
+	const P = await open('routing', S, {
+		status: () => Object.assign(routingStatus(), { lists: { needed: 8, present: 8, kb: 1400, checked_at: at } }),
+		rules_update: () => ({ ok: true, code: 'started', running: true }), rules_result: () => reply
+	});
+	const f = field(P, 'update.lists_now'), b = f.querySelector('button');
+	ok(b, 'positive control: the button');
+	ok(f.textContent.includes(new Date(at * 1000).toLocaleString()), 'when they were updated');
+	setv(P, 'sites.domains', 'zz.example');
+	const press = async () => { P.env.D.fire(b, 'click', {}); await P.env.tick(10); ok(b.disabled, 'busy'); await P.env.tick(2500); };
+	await press();
+	eq(calls(P, 'rules_update').length, 1, 'asked once');
+	ok(f.textContent.includes('All 8 lists are up to date, new versions came for 2.'), 'said: ' + f.textContent);
+	ok(!b.disabled, 'can be pressed again');
+	eq(Object.keys(P.common.currentForm().changes()), [ 'domains' ], 'the unsaved change is still there, the button is not a setting');
+	reply = { ok: true, code: 'done', running: false, total: 8, changed: 0, failed: [ 'geoip-ir' ] };
+	await press();
+	ok(f.textContent.includes('Updated 7 of 8 lists.'), 'partly: ' + f.textContent);
+	reply.failed = [ 1, 2, 3, 4, 5, 6, 7, 8 ];
+	await press();
+	ok(f.textContent.includes('could not be downloaded'), 'nothing came: ' + f.textContent);
+});
+
 // review ui3 O1: LuCI's parse() rewrites the map's data (hidden options deleted) on every Save
 test('routing: Save with nothing changed, a change, Revert: hidden devices and addresses survive', async (S) => {
 	const P = await open('routing', S);
