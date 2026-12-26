@@ -50,6 +50,13 @@ var FIELDS = [
 	{ f: 'auto_snapshot_max', o: 'auto.auto_snapshot_max', t: 'int', v: sv('auto_snapshot_max', 20) },
 	{ f: 'check_services', o: 'check.check_services', t: 'words', v: sv('check_services', '') },
 	{ f: 'dead_filter', o: 'check.dead_filter', t: 'bool', v: bool('dead_filter', true) },
+	{ f: 'dns_split', o: 'dns.dns_split', t: 'bool', v: bool('dns_split', true) },
+	{ f: 'dns_direct', o: 'dns.dns_direct', t: 'str', v: sv('dns_direct', 'provider') },
+	{ f: 'dns_direct_proto', o: 'dns.dns_direct_proto', t: 'str', v: sv('dns_direct_proto', 'udp') },
+	{ f: 'dns_direct_server', o: 'dns.dns_direct_server', t: 'str', v: sv('dns_direct_server', '') },
+	{ f: 'dns_vpn', o: 'dns.dns_vpn', t: 'str', v: sv('dns_vpn', 'cloudflare') },
+	{ f: 'dns_vpn_proto', o: 'dns.dns_vpn_proto', t: 'str', v: sv('dns_vpn_proto', 'doh') },
+	{ f: 'dns_vpn_server', o: 'dns.dns_vpn_server', t: 'str', v: sv('dns_vpn_server', '') },
 	{ f: 'killswitch', o: 'protect.killswitch', t: 'bool', v: bool('killswitch', false) },
 	{ f: 'dns_protect', o: 'protect.dns_protect', t: 'bool', v: bool('dns_protect', false) },
 	{ f: 'telegram_enabled', o: 'telegram.telegram_enabled', t: 'bool', v: bool('telegram_enabled', false) },
@@ -80,6 +87,9 @@ var FIELDS = [
 	{ f: 'prefilter_concurrency', o: 'adv.prefilter_concurrency', t: 'int', v: sv('prefilter_concurrency', 16) }
 ];
 
+// DNS servers of the lists (common.uc DNS_SERVERS): 'provider' and Shecan only for direct sites
+var DNS_LIST = [ [ 'google', 'Google' ], [ 'cloudflare', 'Cloudflare' ], [ 'quad9', 'Quad9' ], [ 'opendns', 'OpenDNS' ] ];
+var DNS_PROTOS = [ [ 'udp', _('Plain (UDP)') ], [ 'doh', _('Encrypted, DNS over HTTPS (DoH)') ], [ 'dot', _('Encrypted, DNS over TLS (DoT)') ] ];
 var INTERVALS = [
 	[ '10m', _('10 minutes') ], [ '30m', _('30 minutes') ], [ '1h', _('1 hour') ], [ '3h', _('3 hours') ],
 	[ '6h', _('6 hours') ], [ '12h', _('12 hours') ], [ '24h', _('24 hours') ]
@@ -255,12 +265,41 @@ return view.extend({
 		s.option(form.Flag, 'dead_filter', _('Set aside nodes that do not open these sites'),
 			_('Such nodes stay in the list and can be chosen by hand, but the automatic choice skips them.'));
 
+		// ---- DNS of the devices
+		s = m.section(form.NamedSection, 'dns', 'dns', _('DNS'),
+			_('DNS finds the address of a site by its name. Providers in Iran give false addresses for blocked sites, and then the site does not open even through the VPN.'));
+		s.option(form.Flag, 'dns_split', _('Use the DNS servers chosen here'),
+			_('For all devices that go through the VPN, while it works. Off: the router\'s own DNS answers everything.'));
+		[
+			[ 'dns_direct', _('For sites that open directly'), _('Iranian sites and everything else that goes past the VPN.'),
+				[ [ 'provider', _('Internet provider') ] ].concat(DNS_LIST, [ [ 'shecan', 'Shecan' ] ]) ],
+			[ 'dns_vpn', _('For sites that open through the VPN'), _('Asked through the VPN, so the internet provider cannot see or change the answers.'), DNS_LIST ]
+		].forEach(function(x) {
+			var sel = x[3].concat([ [ 'custom', _('Another server…') ] ]);
+			o = s.option(form.ListValue, x[0], x[1], x[2]);
+			sel.forEach(function(v) { o.value(v[0], v[1]); });
+			o.depends('dns_split', '1');
+			o = s.option(form.ListValue, x[0] + '_proto', _('How to ask'));
+			DNS_PROTOS.forEach(function(v) { o.value(v[0], v[1]); });
+			sel.forEach(function(v) {
+				var d = { dns_split: '1' };
+				if (v[0] === 'provider') return;
+				d[x[0]] = v[0];
+				o.depends(d);
+			});
+			o = s.option(form.Value, x[0] + '_server', _('Server address'),
+				_('For DoH a full address, for example https://dns.example.com/dns-query. Otherwise an address like 9.9.9.9 or a name.'));
+			var c = { dns_split: '1' };
+			c[x[0]] = 'custom';
+			o.depends(c);
+		});
+
 		// ---- protection
 		s = m.section(form.NamedSection, 'protect', 'protect', _('Protection'));
 		s.option(form.Flag, 'killswitch', _('Block the internet while the VPN is down'),
 			_('While no node works, what should go through the VPN does not go directly: with "everything except the chosen sites" that is the whole internet, with "only the chosen sites" only those sites. Off: it goes directly until a node works again.'));
 		s.option(form.Flag, 'dns_protect', _('Send lookups to outside DNS servers through the VPN'),
-			_('Covers devices that ask a DNS server on the internet directly. Lookups the devices send to the router still reach the internet provider.'));
+			_('Needed only when the DNS servers above are turned off. Covers devices that ask a DNS server on the internet directly; lookups sent to the router still reach the internet provider.'));
 
 		// ---- Telegram
 		s = m.section(form.NamedSection, 'telegram', 'telegram', _('Telegram'));

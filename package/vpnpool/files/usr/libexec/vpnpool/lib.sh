@@ -299,6 +299,17 @@ KILLSWITCH=$(uci -q get vpnpool.main.killswitch); [ -n "$KILLSWITCH" ] || KILLSW
 # DNS-leak guard: route LAN DNS aimed at PUBLIC resolvers (dport 53, non-local dst)
 # through the tunnel instead of letting it egress directly. Default off (opt-in).
 DNS_PROTECT=$(uci -q get vpnpool.main.dns_protect); [ -n "$DNS_PROTECT" ] || DNS_PROTECT=0
+# DNS of the devices goes to sing-box (generator.uc "dns-in"): on unless '0'. DNS_DOWN: the daemon
+# found that the DNS chosen for the VPN does not answer - the devices use the router's DNS.
+DNS_SPLIT=$(uci -q get vpnpool.main.dns_split); [ "$DNS_SPLIT" = 0 ] || DNS_SPLIT=1
+DNS_PORT=$(uci -q get vpnpool.main.dns_port); [ -n "$DNS_PORT" ] || DNS_PORT=1607
+DNS_DOWN="$SB_DATA/.dns_down"
+# dns_ask <name> -> 0 when sing-box got an answer from the DNS server the name belongs to ("no such
+# name" is an answer). The name must be new each time: an old answer comes from the memory.
+dns_ask() {
+	curl -s -m 12 "http://$CLASH_API/dns/query?name=$1&type=A" 2>/dev/null | jq -e '.Status == 0 or .Status == 3' >/dev/null 2>&1
+}
+dns_new_name() { printf 'c%s.%s' "$(cut -c1-8 /proc/sys/kernel/random/uuid)" "$1"; }
 MODE=$(uci -q get vpnpool.main.mode); [ -n "$MODE" ] || MODE=selective
 # Per-client routing: all (every LAN client) | exclude (listed bypass VPN) |
 # include (only listed go through VPN). Clients are IPv4 addresses (uci list 'client').

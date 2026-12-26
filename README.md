@@ -276,8 +276,25 @@ starter set becomes the new default).
 
 **What it doesn't do**
 - Only web traffic of the LAN (ports 80 and 443) is routed and blocked. A miner or malware on another port isn't seen.
-- It doesn't change the router's DNS. Providers in Iran answer with false addresses for blocked sites, and then the
-  site doesn't open even with the VPN on. Give the router an encrypted DNS (for example the `https-dns-proxy` package).
+- A phone or browser with its own encrypted DNS (Android "Private DNS", "Secure DNS" in a browser) keeps using it.
+
+### DNS
+
+Providers in Iran answer with false addresses for blocked sites, and then the site doesn't open even through the VPN.
+So while the VPN works, the devices' DNS lookups are answered by sing-box, which asks (*Settings → DNS*):
+
+| For | Default | Choices |
+|---|---|---|
+| Sites that open directly | the internet provider | provider, Google, Cloudflare, Quad9, OpenDNS, Shecan, another server |
+| Sites that open through the VPN | Cloudflare, DoH, asked through the VPN | Google, Cloudflare, Quad9, OpenDNS, another server |
+
+Each server can be asked by plain UDP, DoH or DoT. Blocked addresses get "no such name".
+
+- dnsmasq and its settings aren't changed. It still answers names of the local network, and everything when the VPN is
+  off or down, when the VPN's DNS server doesn't answer three times in a row (not with the kill-switch), or when podkop
+  is running on the router.
+- The names of the VPN servers themselves are always looked up with the router's own DNS, so a wrong choice here can't
+  stop the VPN.
 
 ---
 
@@ -360,7 +377,8 @@ LuCI (5 tabs) ── ubus/rpcd ── vpnpoold (ucode + shell, procd)
 ```
 
 The control plane is ours, the data plane is sing-box. Routing is by SNI sniffing — no
-fake-IP pool, no dnsmasq takeover.
+fake-IP pool. DNS lookups of the LAN are redirected to sing-box while the routing is up (`dns_split`); dnsmasq's
+configuration isn't touched.
 
 </details>
 
@@ -387,7 +405,10 @@ Everything lives in `/etc/config/vpnpool`, section `config vpnpool 'main'`.
 | `favorites_only` | `0` | The automatic choice uses only favourite nodes |
 | `dead_filter` / `dead_filter_strikes` / `dead_filter_tries` | `1` / `3` / `3` | Service filter for the auto-pool, failed cycles before demotion, retries per cycle |
 | `ipv6` | `block` | `block` = fail-closed IPv6 guard; `off` = don't touch IPv6 |
-| `killswitch` / `dns_protect` | `0` / `0` | Fail-closed IPv4 in `exclude` mode / LAN DNS sent to outside resolvers goes through the tunnel (lookups via the router's dnsmasq still reach the provider) |
+| `killswitch` / `dns_protect` | `0` / `0` | Fail-closed IPv4 in `exclude` mode / LAN DNS sent to outside resolvers goes through the tunnel; needed only with `dns_split` `0` |
+| `dns_split` / `dns_port` | `1` / `1607` | sing-box answers the DNS of the LAN with the servers below / the local port it uses |
+| `dns_direct`, `dns_direct_proto`, `dns_direct_server` | `provider`, `udp`, — | DNS for direct sites: `provider` / `google` / `cloudflare` / `quad9` / `opendns` / `shecan` / `custom`; `udp` / `doh` / `dot`; the address for `custom` |
+| `dns_vpn`, `dns_vpn_proto`, `dns_vpn_server` | `cloudflare`, `doh`, — | DNS for sites through the VPN: the same without `provider` and `shecan` |
 | `client_mode` | `all` | `all` / `exclude` / `include` per-device routing |
 | `antidpi` | `off` | `off` / `on` (`tls_fragment`) / `aggressive` (+ `tls_record_fragment`) |
 | `adaptive_routing` / `adaptive_max_per_run` | `0` / `8` | Auto-detect direct-blocked domains |
@@ -457,7 +478,7 @@ A 1.x configuration is moved to this layout at install (a copy of the old one go
 | `sing-box: Bus error` after reboot (16 MB) | Two boot hooks raced — keep exactly one |
 | Iranian sites or ads aren't recognised yet | The lists are still being downloaded: *Diagnostics → Site lists on the router*. They are fetched through the VPN, then directly, then from the jsDelivr mirror, every 5 minutes until they arrive |
 | A site you need stopped opening | A blocking list names it — add it to your sites (that skips the blocking), or switch that list off |
-| A blocked site doesn't open though the VPN works | Often the provider's DNS answers with a false address — see [Routing in Iran](#-routing-in-iran) |
+| A blocked site doesn't open though the VPN works | *Diagnostics → DNS*: "as chosen in Settings" and "answers"? If not, choose another server in *Settings → DNS*. A device may also remember the old false address: reconnect it to Wi-Fi |
 | Bot answers every other message | Two pollers running — stop any manual `tgbot.sh` |
 | `no .apk assets in release` | That release predates apk — `.apk` exist from v1.5.0 |
 | `UNTRUSTED signature` on `apk add ./file.apk` | Add `--allow-untrusted` |

@@ -30,6 +30,23 @@ DCO=$(echo "$DJSON" | jq -r '.country_iso // .country // ""' 2>/dev/null)
 SBVER=$("$(sb_bin)" version -n 2>/dev/null | head -1)
 # the site / address lists (rules.sh): {needed, present, kb}
 LISTS=$(ucode "$MODEL" lists-state 2>/dev/null); [ -n "$LISTS" ] || LISTS='{"needed":0,"present":0,"kb":0}'
+# DNS of the devices: on = chosen in Settings, active = the redirect is in place now; vpn / direct =
+# the server of each kind answers (both asked at once)
+DNS='{"on":false}'
+if [ "$DNS_SPLIT" = 1 ]; then
+	DNS_ACT=false; nft list chain inet vpnpool dns >/dev/null 2>&1 && DNS_ACT=true
+	DNS_V=null; DNS_D=null
+	if [ "$CLASH_OK" = true ]; then
+		DNS_T="$SB_DATA/.dns_diag.$$"
+		dns_ask "$(dns_new_name ir)" && : > "$DNS_T" &
+		DNS_V=false; dns_ask "$(dns_new_name example.com)" && DNS_V=true
+		wait $!
+		DNS_D=false; [ -e "$DNS_T" ] && DNS_D=true
+		rm -f "$DNS_T"
+		[ "$(uci -q get vpnpool.main.iran_direct)" = 0 ] && DNS_D=null
+	fi
+	DNS="{\"on\":true,\"active\":$DNS_ACT,\"vpn\":$DNS_V,\"direct\":$DNS_D}"
+fi
 # The log is the rpcd method `logs` (lib.sh log_lines): logread is not run here — the page asks
 # for both at once, and a slow system log would hold the whole diagnostics up. "logs" stays an
 # empty list for older pages.
@@ -47,9 +64,9 @@ PARAMS=$(jq -nc \
 	--arg fetchkb "$(uopt fetch_max_kb)" --arg memkb "$(uopt speedtest_min_mem_kb)" \
 	--arg conc "$(uopt prefilter_concurrency)" --arg amax "$(uopt adaptive_max_per_run)" \
 	--arg sbcfg "$(uopt singbox_bin)" --arg loglevel "$(uopt log_level)" --arg ua "$(uopt probe_ua)" \
-	--arg ua1 "$(uopt sub_ua)" \
+	--arg ua1 "$(uopt sub_ua)" --arg dnsport "$DNS_PORT" \
 	'def v($x; $d): if $x == "" then $d else $x end;
-	{tproxy_port: $tproxy, test_port: v($test; "1605"), node_test_port: v($ntest; "1606"),
+	{tproxy_port: $tproxy, test_port: v($test; "1605"), node_test_port: v($ntest; "1606"), dns_port: $dnsport,
 	 fwmark: $fwmark, route_table: $table, route_priority: $prio, clash_api: $clash,
 	 lan_if: $lan, lan_if_auto: ($lan_cfg == ""), coexist: $coexist,
 	 dns_strategy: v($dns; "prefer_ipv4"), health_url: $health,
@@ -100,6 +117,7 @@ jq -n \
 	--arg tport "$TPROXY_PORT" \
 	--arg clash "$CLASH" \
 	--argjson lists "$LISTS" \
+	--argjson dns "$DNS" \
 	--argjson logs "$LOGS" \
 	--argjson params "$PARAMS" \
 	--argjson engine "$ENGINE" \
@@ -110,6 +128,7 @@ jq -n \
 		network: { wan_iface: $wan, gateway: $gw, internet: $inet,
 		           direct_ip: $dip, direct_country: $dco },
 		rulesets: $lists,
+		dns: $dns,
 		resources: { fwmark: $fwmark, route_table: $rttab, tproxy_port: $tport, clash_api: $clash, singbox_version: $sbver },
 		params: $params,
 		engine: $engine,

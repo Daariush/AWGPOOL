@@ -14,7 +14,7 @@
 
 import { readfile, writefile, stat } from 'fs';
 import { cursor } from 'uci';
-import { VALID_COMMUNITY, IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, list_path } from './common.uc';
+import { VALID_COMMUNITY, IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, list_path, dns_choice } from './common.uc';
 
 let nodes_path = ARGV[0];
 let nodes = nodes_path ? json(readfile(nodes_path)) : [];
@@ -338,7 +338,10 @@ let mode      = opt('main', 'mode', 'selective');
 let listed_ob = (mode == 'exclude') ? 'direct' : 'proxy';
 let final_ob  = (mode == 'exclude') ? 'proxy'  : 'direct';
 
-let rules = [ { action: 'sniff' } ];
+// DNS of the devices (see "dns" below): route.sh sends their lookups to this inbound
+let dns_split = on_opt(uci, 'dns_split');
+let rules = dns_split ? [ { inbound: [ 'dns-in' ], action: 'hijack-dns' } ] : [];
+push(rules, { action: 'sniff' });
 // Anti-DPI: fragment the outgoing TLS ClientHello so SNI-based DPI can't match the
 // handshake (incl. the Reality handshake to proxy servers). sing-box exposes this ONLY
 // as the non-final "route-options" rule action (since 1.12.0) — NOT as an outbound dial
@@ -405,6 +408,10 @@ let route = {
 	final: final_ob,
 	auto_detect_interface: true
 };
+// the names of the VPN servers: the router's own DNS, whatever is chosen for the devices (a
+// server chosen there that does not answer must not take the VPN down with it)
+if (dns_split)
+	route.default_domain_resolver = 'local';
 if (length(rule_sets))
 	route.rule_set = rule_sets;
 
@@ -448,6 +455,93 @@ if (dns_strategy != 'off')
 		servers: [ { type: 'local', tag: 'local' } ],
 		strategy: dns_strategy
 	};
+
+// DNS of the devices (uci dns_split). route.sh sends the lookups of the LAN (port 53, whichever
+// server they are for) to 'dns-in' while the VPN routing is up, so a false answer of the provider
+// never reaches a device; without the routing dnsmasq answers them as usual. Same order as the
+// routing rules, so a site is looked up the way it is then opened:
+//   'local'      the router's own dnsmasq: names of the local network; the provider's DNS
+//   'dns-direct' the server chosen for sites that open directly
+//   'dns-vpn'    the server chosen for sites that open through the VPN, asked through the VPN
+if (dns_split) {
+	function dns_server(tag, c, detour) {
+		let s = { type: { udp: 'udp', dot: 'tls', doh: 'https' }[c.proto], tag: tag, server: c.server };
+		if (c.port) s.server_port = c.port;
+		if (c.path) s.path = c.path;
+		if (c.name) s.tls = { enabled: true, server_name: c.name };
+		if (!match(c.server, /^[0-9.]+$/) && index(c.server, ':') < 0) s.domain_resolver = 'local';
+		if (detour) s.detour = detour;
+		return s;
+	}
+	let servers = [ { type: 'local', tag: 'local' } ];
+	let vpn = dns_choice(uci, 'vpn'), dir = dns_choice(uci, 'direct'), direct_dns = 'local';
+	push(servers, dns_server('dns-vpn', vpn, 'proxy'));
+	if (dir) { push(servers, dns_server('dns-direct', dir)); direct_dns = 'dns-direct'; }
+
+	// sing-box itself looks names up for AmneziaWG / WireGuard nodes (the others do it at the exit),
+	// the checks of the nodes included. Those lookups must not hang on the node in use: with that
+	// one dead every check would fail and no other node could take over. Hence a group of their own,
+	// kept alive by an ADDRESS, not a name.
+	let own_dns = 'dns-vpn';
+	if (length(endpoints)) {
+		push(outbounds, { type: 'urltest', tag: 'dns-nodes', outbounds: auto_tags, url: 'http://1.1.1.1/',
+			interval: fo_interval + 's', tolerance: fo_tol });
+		push(servers, dns_server('dns-own', vpn, 'dns-nodes'));
+		own_dns = 'dns-own';
+	}
+
+	// names only dnsmasq knows: the local domain, host names, what the user added to the router's DNS
+	let local = { lan: 1, local: 1, 'in-addr.arpa': 1, 'ip6.arpa': 1 };
+	let add = (v) => { v = lc(replace(trim('' + (v ?? '')), /^\.+|\.+$/g, '')); if (match(v, /^[a-z0-9_.-]+$/)) local[v] = 1; };
+	uci.load('dhcp');
+	uci.foreach('dhcp', 'dnsmasq', (s) => {
+		add(s.domain);
+		for (let o in [ 'address', 'server', 'local' ])
+			for (let v in as_array(s[o])) {   // /name/other name/address
+				let p = split('' + v, '/');
+				for (let i = 1; i < length(p) - 1; i++) add(p[i]);
+			}
+	});
+	uci.foreach('dhcp', 'domain', (s) => add(s.name));
+	uci.foreach('dhcp', 'cname', (s) => add(s.cname));
+
+	let IN = [ 'dns-in' ], listed = (listed_ob == 'direct') ? direct_dns : 'dns-vpn';
+	// only site lists: an address list can't match a question
+	let sites = (files) => filter(lists(files), (f) => index(f, 'geosite-') == 0);
+	let dr = [
+		{ inbound: IN, domain_suffix: keys(local), server: 'local' },
+		{ inbound: IN, domain_regex: [ '^[^.]+$' ], server: 'local' }
+	];
+	if (length(domains))
+		push(dr, { inbound: IN, domain_suffix: domains, server: listed });
+	let bl = [];
+	for (let o, files in BLOCK_LISTS) if (on_opt(uci, o)) bl = [ ...bl, ...files ];
+	bl = sites(bl);
+	if (length(bl))
+		push(dr, { inbound: IN, rule_set: bl, action: 'predefined', rcode: 'NXDOMAIN' });
+	if (on_opt(uci, 'iran_direct')) {
+		push(dr, { domain_suffix: IRAN_SUFFIXES, server: direct_dns });
+		let ir = sites(IRAN_LISTS);
+		if (length(ir)) push(dr, { inbound: IN, rule_set: ir, server: direct_dns });
+	}
+	let cs = [];
+	for (let c in communities) cs = [ ...cs, ...(VALID_COMMUNITY[c] ?? []) ];
+	cs = sites(cs);
+	if (length(cs))
+		push(dr, { inbound: IN, rule_set: cs, server: listed });
+	if (adaptive == '1' && length(auto_dom_clean))
+		push(dr, { inbound: IN, domain_suffix: auto_dom_clean, server: 'dns-vpn' });
+	push(dr, { inbound: IN, server: (final_ob == 'direct') ? direct_dns : 'dns-vpn' });
+
+	dns = { servers: servers, rules: dr, final: own_dns };
+	if (dns_strategy != 'off') dns.strategy = dns_strategy;
+	push(inbounds, {
+		type: 'direct',
+		tag: 'dns-in',
+		listen: stat('/proc/net/if_inet6') ? '::' : '0.0.0.0',   // the redirect keeps the router's own address
+		listen_port: int(opt('main', 'dns_port', 1607))
+	});
+}
 
 // AmneziaWG / WireGuard endpoints log their whole device config, private and preshared keys
 // included, at debug level ("AWG IPC config: ..." in the engine): never below info with them

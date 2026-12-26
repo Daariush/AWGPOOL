@@ -258,6 +258,7 @@ function settingsStatus() {
 		settings: {
 			auto_switch: true, favorites_only: false, auto_snapshot: false, auto_snapshot_max: 20,
 			check_services: 'www.youtube.com', dead_filter: true, killswitch: false, dns_protect: false,
+			dns_split: true, dns_direct: 'provider', dns_direct_proto: 'udp', dns_direct_server: '', dns_vpn: 'cloudflare', dns_vpn_proto: 'doh', dns_vpn_server: '',
 			telegram_enabled: true, telegram_control: false, telegram_token: '123456:***', telegram_token_set: true,
 			telegram_chat: '42', telegram_via_proxy: true, sched_enabled: false, sched_on: '', sched_off: '', sched_refresh: '',
 			failover_interval: 60, failover_tolerance: 50, dead_filter_strikes: 3, dead_filter_tries: 3,
@@ -312,6 +313,8 @@ function changeAllSettings(P) {
 		'auto.auto_switch': '0', 'auto.favorites_only': '1', 'auto.auto_snapshot': '1', 'auto.auto_snapshot_max': '30',
 		'check.check_services': 'www.youtube.com\ninstagram.com', 'check.dead_filter': '0',
 		'protect.killswitch': '1', 'protect.dns_protect': '1',
+		'dns.dns_split': '0', 'dns.dns_direct': 'custom', 'dns.dns_direct_proto': 'dot', 'dns.dns_direct_server': 'dns.example.com',
+		'dns.dns_vpn': 'custom', 'dns.dns_vpn_proto': 'udp', 'dns.dns_vpn_server': '9.9.9.11',
 		'telegram.telegram_enabled': '0', 'telegram.telegram_control': '1', 'telegram.telegram_token': SECRET,
 		'telegram.telegram_chat': '@newchat1', 'telegram.telegram_via_proxy': '0',
 		'schedule.sched_enabled': '1', 'schedule.sched_on': '07:30', 'schedule.sched_off': '23:15', 'schedule.sched_refresh': '04:00',
@@ -324,7 +327,9 @@ function changeAllSettings(P) {
 }
 const SETTINGS_WANT = {
 	auto_switch: false, favorites_only: true, auto_snapshot: true, auto_snapshot_max: 30, check_services: 'www.youtube.com instagram.com',
-	dead_filter: false, killswitch: true, dns_protect: true, telegram_enabled: false, telegram_control: true, telegram_token: SECRET,
+	dead_filter: false, killswitch: true, dns_protect: true,
+	dns_split: false, dns_direct: 'custom', dns_direct_proto: 'dot', dns_direct_server: 'dns.example.com',
+	dns_vpn: 'custom', dns_vpn_proto: 'udp', dns_vpn_server: '9.9.9.11', telegram_enabled: false, telegram_control: true, telegram_token: SECRET,
 	telegram_chat: '@newchat1', telegram_via_proxy: false, sched_enabled: true, sched_on: '07:30', sched_off: '23:15', sched_refresh: '04:00',
 	failover_interval: 90, failover_tolerance: 70, dead_filter_strikes: 4, dead_filter_tries: 2, subscription_interval: '12h',
 	antidpi: 'aggressive', ipv6: 'off', log_level: 'info', prefilter_concurrency: 8, hwid: 'MyPhone-0123456789',

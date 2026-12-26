@@ -210,6 +210,7 @@ var FIELD_TEXT = {
 	bad_ipv4:      _('Enter an address like 192.168.1.10.'),
 	bad_mac:       _('Enter a device hardware address like AA:BB:CC:DD:EE:FF.'),
 	bad_ifname:    _('Unknown network interface.'),
+	bad_dns:       _('Enter the address of a DNS server that fits the way of asking chosen above.'),
 	bad_mark:      _('Enter a whole number.'),
 	bad_token:     _('This does not look like a Telegram bot token.'),
 	bad_chat:      _('This does not look like a Telegram chat number.'),

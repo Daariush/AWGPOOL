@@ -53,7 +53,7 @@
 import { readfile, writefile, stdin, popen, unlink, mkdir, stat, lsdir, rename, chmod, access } from 'fs';
 import { cursor } from 'uci';
 import { rand } from 'math';
-import { VALID_COMMUNITY, OLD_COMMUNITY, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list, engine_select,
+import { DNS_PROTO_DEFAULT, dns_custom, VALID_COMMUNITY, OLD_COMMUNITY, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list, engine_select,
 	SCHEMA as DATA_SCHEMA, is_id, subs_of, sub_name_for, fav_read, fav_write, live_nodes, node_lookup, link_of,
 	HWID_RE, DEV_RE, UA_RE, sub_headers, sub_uas, sub_report, sub_why, sub_why_better } from './common.uc';
 
@@ -173,6 +173,13 @@ function is_ipv4(s) {
 	if (m[6] != null && int(m[6]) > 32) return false;
 	return true;
 }
+// a DNS server typed by hand, valid for at least one protocol (set_config checks it for the chosen one)
+function chk_dns(v) {
+	let s = as_str(v);
+	if (s == null || type(v) != 'string') return [ null, 'bad_dns' ];
+	s = trim(s);
+	return (s == '' || dns_custom('doh', s) || dns_custom('udp', s)) ? [ s, null ] : [ null, 'bad_dns' ];
+}
 function chk_re(v, re, code, allow_empty) {
 	let s = as_str(v);
 	if (s == null || type(v) != 'string') return [ null, code ];
@@ -243,6 +250,14 @@ const SCHEMA = {
 	ipv6:                  { s: 'main', c: E('block', 'off'), a: 'USR1' },
 	killswitch:            { s: 'main', c: chk_bool, a: 'USR1' },
 	dns_protect:           { s: 'main', c: chk_bool, a: 'USR1' },
+	// DNS of the devices (common.uc dns_choice): *_server is the address typed for 'custom'
+	dns_split:             { s: 'main', c: chk_bool, a: 'USR1' },
+	dns_direct:            { s: 'main', c: E('provider', 'google', 'cloudflare', 'quad9', 'opendns', 'shecan', 'custom'), a: 'USR1' },
+	dns_direct_proto:      { s: 'main', c: E('udp', 'doh', 'dot'), a: 'USR1' },
+	dns_direct_server:     { s: 'main', c: chk_dns, a: 'USR1' },
+	dns_vpn:               { s: 'main', c: E('google', 'cloudflare', 'quad9', 'opendns', 'custom'), a: 'USR1' },
+	dns_vpn_proto:         { s: 'main', c: E('udp', 'doh', 'dot'), a: 'USR1' },
+	dns_vpn_server:        { s: 'main', c: chk_dns, a: 'USR1' },
 	antidpi:               { s: 'main', c: (v) => chk_enum(v, [ 'off', 'on', 'aggressive' ], { '0': 'off', '1': 'on' }), a: 'USR1' },
 	adaptive_routing:      { s: 'main', c: chk_bool, a: 'USR1' },
 	log_level:             { s: 'main', c: E('trace', 'debug', 'info', 'warn', 'error', 'fatal', 'panic'), a: 'USR1' },
@@ -334,6 +349,13 @@ function set_config(input, single) {
 		if (!r[1] && d.live) r[1] = d.live(r[0]);
 		if (r[1]) { errors[f] = r[1]; continue; }
 		if (r[0] != cur) push(plan, { f: f, d: d, v: r[0] });
+	}
+	// a DNS server of one's own: the address must fit the chosen protocol
+	for (let k in (single ? [] : [ 'dns_direct', 'dns_vpn' ])) {
+		let val = (f) => { for (let p in plan) if (p.f == f) return p.v; return cur_value(u, f); };
+		if (errors[k + '_server'] || !(k in input || k + '_proto' in input || k + '_server' in input)) continue;
+		if (val(k) == 'custom' && !dns_custom(val(k + '_proto') || DNS_PROTO_DEFAULT[substr(k, 4)], val(k + '_server')))
+			errors[k + '_server'] = 'bad_dns';
 	}
 	if (length(errors)) {
 		let code = 'invalid';

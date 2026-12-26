@@ -648,6 +648,7 @@ do_reload() {
 		&& { [ ! -e "$XRAY_CONF" ] && [ ! -e "$XRAY_CONF.prev" ] || cmp -s "$XRAY_CONF" "$XRAY_CONF.prev"; }; then
 		log "reload: config unchanged, sing-box keeps running"
 	else
+		rm -f "$DNS_DOWN"; DNS_BAD=0   # perhaps another DNS server was chosen: try it
 		start_singbox   # routes stay as they are while it restarts
 		start_guard     # a config that dies at start: drop the node / go back (ROADMAP 4.8)
 	fi
@@ -798,6 +799,44 @@ rules_check() {   # $1 = now (seconds)
 	setsid "$LIBEXEC/rules.sh" update >/dev/null 2>&1 &
 }
 
+# ---- the DNS chosen for the VPN (lib.sh dns_ask) ----
+# The tunnel can work while that server does not answer: no name would open on any device. After
+# DNS_BAD_MAX failed questions in a row the devices get the router's DNS back until it answers.
+# With the kill-switch they don't: nothing goes past the VPN then.
+DNS_LAST=0
+DNS_EVERY=60
+DNS_BAD=0
+DNS_BAD_MAX=3
+dns_check() {   # $1 = now (seconds)
+	# read here, not lib.sh's DNS_SPLIT: that one is from the start of the daemon
+	if [ "$(uci -q get vpnpool.main.dns_split)" = 0 ] || killswitch_on; then
+		[ -e "$DNS_DOWN" ] || return 0
+		rm -f "$DNS_DOWN"
+		[ "$ROUTED" = 1 ] && routing_up
+		return 0
+	fi
+	# a dead tunnel is the watchdog's business
+	[ "$ROUTED" = 1 ] && [ "$WD_HEALTHY" != 0 ] || return 0
+	[ $(( $1 - DNS_LAST )) -ge "$DNS_EVERY" ] || return 0
+	DNS_LAST=$1
+	if dns_ask "$(dns_new_name example.com)"; then
+		DNS_BAD=0
+		if [ -e "$DNS_DOWN" ]; then
+			rm -f "$DNS_DOWN"
+			log "DNS for the VPN answers again - the devices use it"
+			routing_up
+		fi
+		return 0
+	fi
+	DNS_BAD=$(( DNS_BAD + 1 ))
+	if [ "$DNS_BAD" -ge "$DNS_BAD_MAX" ] && [ ! -e "$DNS_DOWN" ]; then
+		: > "$DNS_DOWN"
+		log "DNS for the VPN does not answer - the devices use the router's DNS until it does (Settings: DNS)"
+		routing_up
+	fi
+	return 0
+}
+
 [ "${VPNPOOLD_NO_MAIN:-0}" = 1 ] && return 0 2>/dev/null
 
 # ======================= main =======================
@@ -811,6 +850,7 @@ startup_guard  # kill-switch: block now; otherwise: no stale table during the fi
 rm -f "$RESTART_MARK"   # the restart is done: a later plain stop must remove the block
 kill_singbox   # clear any orphaned sing-box left by a previously crashed daemon
 stop_listbuild # a node-list build of the service-off time: the daemon builds itself
+rm -f "$DNS_DOWN"
 rm -f "$BAD_NODES" "$GUARD_STATUS"   # a (re)start gives every node a new try (start guard)
 rm -f "$TUNNEL_FILE" "$SB_DATA/exit.json"   # nothing is known about the tunnel of a new run yet
 if [ ! -s "$SB_CONF" ] && [ -s "$SB_CONF_FLASH" ]; then
@@ -901,6 +941,9 @@ while : ; do
 
 	# the site / address lists: what is missing or old
 	rules_check "$NOWS"
+
+	# the DNS chosen for the VPN: does it answer
+	dns_check "$NOWS"
 
 	# dead-node auto-filter: demote nodes that e2e-probe as carrying no traffic
 	node_quality_check

@@ -94,6 +94,33 @@ up)
 "
 	fi
 
+	# DNS of the devices -> sing-box (generator.uc "dns-in"), whichever server they ask: without it a
+	# false answer of the provider (blocked sites in Iran) decides where they connect. Part of this
+	# table: when the routing goes down, the router's own DNS answers again by itself. Left alone:
+	# podkop's DNS (it needs its own), and while the daemon says the chosen server doesn't answer.
+	DNS_CHAIN=""
+	if [ "$DNS_SPLIT" = 1 ] && [ ! -e "$DNS_DOWN" ] && grep -q '"dns-in"' "$SB_CONF" 2>/dev/null \
+		&& { [ "$COEXIST" = off ] || ! nft list table inet PodkopTable >/dev/null 2>&1; }; then
+		# a device chosen by its IPv4 address can't be told in an IPv6 question
+		DNS_V6=""
+		if [ "$CLIENT_MODE" = include ] && [ -n "$CL$CLD" ]; then
+			DNS_V6="		meta nfproto ipv6 return
+"
+			[ -n "$CLD" ] && DNS_V6="		meta nfproto ipv6 ether saddr != @clients_mac return
+"
+		fi
+		DNS_CHAIN="	chain dns {
+		type nat hook prerouting priority -105; policy accept;
+		iifname != \"$LAN_IF\" return
+${CLIENT_RULE}${DNS_V6}		meta l4proto { tcp, udp } th dport 53 redirect to :$DNS_PORT
+	}
+	chain dnsguard {
+		type filter hook input priority -5; policy accept;
+		iifname != { \"lo\", \"$LAN_IF\" } meta l4proto { tcp, udp } th dport $DNS_PORT drop
+	}
+"
+	fi
+
 	# IPv6 leak guard (fail-closed): drop LAN IPv6 to the internet so v6 traffic can't bypass
 	# the v4 VPN (local/ULA/link-local v6 stays allowed). Part of the SAME table and the SAME
 	# transaction as the v4 rules: a separate second command used to leave the LAN's IPv6
@@ -113,7 +140,7 @@ up)
 "
 	fi
 
-	# apply_table <client sets> <client rule> <v6 part>
+	# apply_table <client sets> <client rule> <v6 part> <dns part>
 	# Replace the table in ONE nft transaction (add-if-missing, delete, re-create): `up` is
 	# idempotent, and a re-apply during a reload never leaves a moment without our rules.
 	# A failed transaction changes NOTHING — the table that was there keeps working.
@@ -137,7 +164,7 @@ ${2}
 ${EXTRA_MARK}		meta mark & $FWMARK == $FWMARK meta l4proto tcp tproxy ip to 127.0.0.1:$TPROXY_PORT
 		meta mark & $FWMARK == $FWMARK meta l4proto udp tproxy ip to 127.0.0.1:$TPROXY_PORT
 	}
-${3}}
+${3}${4}}
 NFT
 	}
 	policy_route() {
@@ -145,7 +172,7 @@ NFT
 		ip rule add fwmark "${FWMARK}/${FWMARK}" lookup "$RT_TABLE" priority "$RT_PRIO" 2>/dev/null
 	}
 
-	if apply_table "$CLIENT_SET" "$CLIENT_RULE" "$V6"; then
+	if apply_table "$CLIENT_SET" "$CLIENT_RULE" "$V6" "$DNS_CHAIN"; then
 		policy_route
 		exit 0
 	fi
@@ -160,7 +187,7 @@ NFT
 	# No table at all. With the kill-switch on, fail closed anyway: the same marking without
 	# the per-client sets (the usual suspect), so the LAN is blocked, not leaked.
 	if [ "$KILLSWITCH" = "1" ]; then
-		if apply_table "" "" "$V6" || apply_table "" "" ""; then
+		if apply_table "" "" "$V6" "" || apply_table "" "" "" ""; then
 			policy_route
 			log "route.sh: nft refused the routing rules — kill-switch: blocking table without per-client rules installed"
 			exit 1

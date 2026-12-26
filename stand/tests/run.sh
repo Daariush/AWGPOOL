@@ -2,7 +2,7 @@
 # vpnpool stand test runner (busybox ash). Runs INSIDE the stand container:
 #   stand/tests/run-in-docker.sh            (from the host — builds nothing, needs vpnpool-stand)
 #   sh /repo/stand/tests/run.sh [suite...]  (inside a container started by run-in-docker.sh)
-# Suites: parser build rpcd sched adaptive fetch status daemon tgbot uitext awgdecode engine awg migrate rules   (default: all)
+# Suites: parser build rpcd sched adaptive fetch status daemon tgbot uitext awgdecode engine awg migrate rules dns   (default: all)
 # Env: T_VERBOSE=1 prints PASS lines and the reasons behind XFAIL.
 #
 # Output contract (CI and the integrator read ONLY this line, never the absence of "FAIL"):
@@ -119,7 +119,7 @@ sub_section() {
 }
 
 # ---- suites ----
-ALL_SUITES="parser build rpcd sched adaptive fetch status daemon tgbot uitext awgdecode engine awg migrate rules"
+ALL_SUITES="parser build rpcd sched adaptive fetch status daemon tgbot uitext awgdecode engine awg migrate rules dns"
 SUITES=${*:-$ALL_SUITES}
 START=$(date +%s)
 for s in $SUITES; do
