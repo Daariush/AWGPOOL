@@ -75,12 +75,12 @@ msgid "VPN works"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/dashboard.js:140
-#: files/www/luci-static/resources/view/vpnpool/routing.js:203
+#: files/www/luci-static/resources/view/vpnpool/routing.js:209
 msgid "Everything except the chosen sites"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/dashboard.js:140
-#: files/www/luci-static/resources/view/vpnpool/routing.js:201
+#: files/www/luci-static/resources/view/vpnpool/routing.js:207
 msgid "Only the chosen sites"
 msgstr ""
 
@@ -127,7 +127,7 @@ msgid "The last update of the VPN settings failed; the previous ones keep workin
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/dashboard.js:154
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:292
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:291
 #: files/usr/share/luci/menu.d/luci-app-vpnpool.json
 msgid "Diagnostics"
 msgstr ""
@@ -562,112 +562,108 @@ msgid "Engine process number"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/diagnostics.js:189
-msgid "Ready-made lists in use"
+msgid "Site lists on the router"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:190
-msgid "Copy of the ready-made lists"
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:189
+msgid "%d of %d"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:190
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:189
 msgid "%d KB"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/diagnostics.js:190
-msgid "none yet"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:191
 msgid "Internet connection of the router"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:199
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:198
 msgid "Which log"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:200
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:199
 msgid "The service"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:201
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:200
 msgid "The VPN engine"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:204
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:203
 msgid "How many lines"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:205
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:204
 msgid "last %d lines"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:207
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:206
 msgid "Filter: show the lines with this text"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:208
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:207
 msgid "Filter"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:214
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:213
 msgid "Refresh"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:215
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:214
 #: files/www/luci-static/resources/view/vpnpool/nodes.js:1069
 msgid "Download"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:233
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:232
 msgid "No line has this text."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:233
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:259
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:232
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:258
 msgid "The log is empty."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:240
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:239
 msgid "Lines: %d"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:240
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:239
 msgid "Lines: %d of %d"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:269
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:268
 msgid "The router did not give the diagnostics. Press \"Check again\"."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:269
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:268
 msgid "Checking the router…"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:284
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:283
 msgid "The log could not be read."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:288
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:287
 msgid "Check again"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:289
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:288
 msgid "Check the exit through the VPN"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:293
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:292
 msgid "Checks"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:294
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:293
 msgid "Log"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:295
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:294
 msgid "VPN engine"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:296
+#: files/www/luci-static/resources/view/vpnpool/diagnostics.js:295
 msgid "Technical parameters"
 msgstr ""
 
@@ -1469,251 +1465,263 @@ msgid "lines %s"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:21
-msgid "Ready-made lists: by country"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:22
-msgid "Blocked in Russia"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:22
-msgid "Blocked sites, and foreign services that are closed to Russia themselves. Includes most of the lists below."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:23
-msgid "Russian sites from abroad"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:23
-msgid "Russian sites that open only from a Russian address. For a router outside Russia with a node in Russia."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:25
 msgid "Ready-made lists: by kind"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:26
-msgid "Blocked sites"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:22
+msgid "Services closed to Iran"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:22
+msgid "Foreign services that refuse Iranian addresses themselves."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:23
+msgid "Social networks"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:23
+msgid "Instagram, X, TikTok, Facebook and others together."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:24
+msgid "AI services"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:24
+msgid "ChatGPT, Claude, Gemini and others."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:25
+msgid "Games"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:26
-msgid "Sites the providers block on the authorities' demand."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:27
-msgid "Services closed to Russia"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:27
-msgid "Foreign services that do not open from Russian addresses themselves."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:28
-msgid "News"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:28
-msgid "News sites and media."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:29
 msgid "Anime"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:29
+#: files/www/luci-static/resources/view/vpnpool/routing.js:26
 msgid "Anime sites."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:30
+#: files/www/luci-static/resources/view/vpnpool/routing.js:27
 msgid "Adult sites"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:31
-msgid "Online cinema."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:33
+#: files/www/luci-static/resources/view/vpnpool/routing.js:29
 msgid "Ready-made lists: services"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:40
-msgid "Google AI (Gemini)"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:40
-msgid "Google AI services, which Google closes to Russia."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:45
+#: files/www/luci-static/resources/view/vpnpool/routing.js:46
 msgid "Ready-made lists: hosting providers"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:46
+#: files/www/luci-static/resources/view/vpnpool/routing.js:47
 msgid "Addresses of large hosting providers. Turn them on only if sites hosted there do not open: these lists are big."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:47
-msgid "All large hosting providers"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:47
-msgid "Hetzner, OVH, DigitalOcean, Cloudflare, Amazon and Akamai together."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:67
+#: files/www/luci-static/resources/view/vpnpool/routing.js:73
 msgid "Ready-made lists"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:118
+#: files/www/luci-static/resources/view/vpnpool/routing.js:124
 msgid "not on the network now"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:126
+#: files/www/luci-static/resources/view/vpnpool/routing.js:132
 msgid "No devices have been seen on the network yet. Add them by address below."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:179
+#: files/www/luci-static/resources/view/vpnpool/routing.js:185
 msgid "This site is already in the list."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:183
+#: files/www/luci-static/resources/view/vpnpool/routing.js:189
 msgid "Added to your sites. Press \"Save\" to apply."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:197
+#: files/www/luci-static/resources/view/vpnpool/routing.js:203
 msgid "What goes through the VPN"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:202
+#: files/www/luci-static/resources/view/vpnpool/routing.js:208
 msgid "The ready-made lists and your sites go through the VPN, everything else goes directly. Faster, and saves the VPN traffic."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:204
-msgid "All traffic goes through the VPN; the ready-made lists and your sites go directly."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:210
+msgid "Sites open through the VPN; Iranian sites, the ready-made lists and your sites go directly."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:211
-msgid "The chosen lists go through the VPN. They are kept up to date automatically."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:213
+msgid "Iranian sites"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:214
-msgid "The chosen lists go directly, past the VPN. They are kept up to date automatically."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:217
+msgid "The lists are still being downloaded: %d of %d are on the router. This happens by itself while the VPN is on."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:219
+msgid "Iranian sites go directly"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:220
+msgid "Iranian sites and addresses open past the VPN, in any mode. Banks and government sites often refuse foreign addresses."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:224
-msgid "Your sites"
+msgid "Blocking"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:225
+msgid "Refused for every device that uses the routes on this page. If a site you need stops opening, add it to your sites below."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:226
-msgid "Your sites go through the VPN."
+msgid "Ads"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:226
+msgid "Advertising and tracking addresses."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:227
+msgid "Malware"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:228
+msgid "Phishing"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:228
+msgid "Fake sites that steal passwords and money."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:229
-msgid "Your sites go directly, past the VPN."
+msgid "Cryptominers"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:231
-msgid "Sites"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:240
+msgid "The chosen lists go through the VPN. They are kept up to date automatically."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:231
-msgid "One per line, for example example.com. Subdomains are included too."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:234
-msgid "A site does not open?"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:236
-msgid "Site address"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:242
-msgid "Add to your sites"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:247
-msgid "Enter its address: it will go through the VPN. If it still does not open, check the nodes: the site may be closed for the current node."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:250
-msgid "Enter its address: it will go directly, past the VPN. This helps with sites that do not open from abroad."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:252
-msgid "Find blocked sites automatically"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:243
+msgid "The chosen lists go directly, past the VPN. They are kept up to date automatically."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:253
-msgid "The router checks which sites do not open directly and sends them through the VPN, in any mode. They appear in the list below."
+msgid "Your sites"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:259
-msgid "Save the page first: then the search can be started right away."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:255
+msgid "Your sites go through the VPN."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:262
-msgid "The search has started. Found sites appear in the list when the page is opened again."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:258
+msgid "Your sites go directly, past the VPN."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:260
+msgid "Sites"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:260
+msgid "One per line, for example example.com. Subdomains are included too."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:263
-msgid "Search now"
+msgid "A site does not open?"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:267
-msgid "Found automatically"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:265
+msgid "Site address"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:268
-msgid "While the automatic search is on, these sites go through the VPN in any mode. Delete a line to remove a site."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:272
-msgid "Devices"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:271
+msgid "Add to your sites"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:276
-msgid "All devices of the network"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:276
-msgid "Every device uses the routes above."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:277
-msgid "Only the chosen devices"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:277
-msgid "The chosen devices use the routes above; the others go directly, past the VPN."
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:278
-msgid "All except the chosen devices"
-msgstr ""
-
-#: files/www/luci-static/resources/view/vpnpool/routing.js:278
-msgid "The chosen devices go directly, past the VPN; the others use the routes above."
+msgid "Enter its address: it will go through the VPN. If it still does not open, check the nodes: the site may be closed for the current node."
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:279
-msgid "Chosen devices"
+msgid "Enter its address: it will go directly, past the VPN. This helps with sites that do not open from abroad."
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:283
-msgid "Other addresses"
+#: files/www/luci-static/resources/view/vpnpool/routing.js:281
+msgid "Find blocked sites automatically"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:284
-msgid "Addresses like 192.168.1.50, one per line: for devices with a fixed address that are not in the list above."
+#: files/www/luci-static/resources/view/vpnpool/routing.js:282
+msgid "The router checks which sites do not open directly and sends them through the VPN, in any mode. They appear in the list below."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:288
+msgid "Save the page first: then the search can be started right away."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:291
+msgid "The search has started. Found sites appear in the list when the page is opened again."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:292
+msgid "Search now"
 msgstr ""
 
 #: files/www/luci-static/resources/view/vpnpool/routing.js:296
+msgid "Found automatically"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:297
+msgid "While the automatic search is on, these sites go through the VPN in any mode. Delete a line to remove a site."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:301
+msgid "Devices"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:305
+msgid "All devices of the network"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:305
+msgid "Every device uses the routes above."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:306
+msgid "Only the chosen devices"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:306
+msgid "The chosen devices use the routes above; the others go directly, past the VPN."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:307
+msgid "All except the chosen devices"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:307
+msgid "The chosen devices go directly, past the VPN; the others use the routes above."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:308
+msgid "Chosen devices"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:312
+msgid "Other addresses"
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:313
+msgid "Addresses like 192.168.1.50, one per line: for devices with a fixed address that are not in the list above."
+msgstr ""
+
+#: files/www/luci-static/resources/view/vpnpool/routing.js:325
 #: files/usr/share/luci/menu.d/luci-app-vpnpool.json
 msgid "Routes"
 msgstr ""
 
-#: files/www/luci-static/resources/view/vpnpool/routing.js:297
+#: files/www/luci-static/resources/view/vpnpool/routing.js:326
 msgid "Choose what goes through the VPN. Changes apply after \"Save\"."
 msgstr ""
 

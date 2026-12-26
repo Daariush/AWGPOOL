@@ -9,6 +9,9 @@
 //   ucode model.uc why <http> <rc> <body> [<prev>]  why a download gave no nodes (issue #11; common.uc
 //                                          sub_why) as JSON; with <prev> (a file of an earlier
 //                                          answer of this command) the more telling of the two
+//   ucode model.uc lists                   the site / address lists the config needs, one name per line
+//                                          (common.uc needed_lists; rules.sh downloads them)
+//   ucode model.uc lists-state             {needed, present, kb} of these lists
 //   ucode model.uc pick <sub id>           the ids a "pick" subscription takes, one per line
 //   ucode model.uc hidden                  the ids the user hid, one per line
 //   ucode model.uc fav-active <links> <json>  the favourites that join the pool from the archive
@@ -23,7 +26,7 @@
 import { writefile, stdin, readfile } from 'fs';
 import { cursor } from 'uci';
 import { as_list, is_id, subs_of, fav_read, fav_write, live_nodes, node_lookup, link_of, sub_headers, sub_uas, UA_RE,
-	sub_report, sub_why, sub_why_better } from './common.uc';
+	sub_report, sub_why, sub_why_better, needed_lists, lists_state } from './common.uc';
 
 let cmd = ARGV[0];
 let u = cursor();
@@ -32,6 +35,10 @@ if (cmd == 'subhdr') {
 	// a curl -K config: one `header = "..."` line per device header (empty: send none)
 	for (let h in sub_headers(u)) print('header = "', h, '"
 ');
+} else if (cmd == 'lists') {
+	for (let f in needed_lists(u)) print(f, '\n');
+} else if (cmd == 'lists-state') {
+	printf('%J\n', lists_state(u));
 } else if (cmd == 'uas') {
 	for (let a in sub_uas(u)) print(a, '\n');
 } else if (cmd == 'ua') {

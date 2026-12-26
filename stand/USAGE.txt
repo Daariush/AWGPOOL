@@ -38,7 +38,9 @@ Automated tests (offline: --network none; every HTTP call hits the curl test dou
           tgbot (/on /off, direct poll fallback, own-token sweep, init.d bot instance) |
           uitext (UI text guard) |
           awgdecode (vpn:// decoder, --json and legacy) | engine (engine.sh + install.sh VPNPOOL_AWG) |
-          awg (AmneziaWG in vpnpool: engine choice, deferred nodes, config per engine version
+          rules (the site and address lists: rule order, where real sing-box sends a connection,
+                 downloading, conversion of the old lists) |
+          awg (AmneziaWG in vpnpool: engine choice, deferred nodes, the config
                checked AND run on both engines, vpn:// -> engine field by field, start guard
                with the real sing-box, analyze/add/import/delete of AWG nodes)
   The container gets --cap-add NET_ADMIN (its own network namespace only): the daemon suite
@@ -51,7 +53,8 @@ Automated tests (offline: --network none; every HTTP call hits the curl test dou
     ENGINE_ASSET_DIR=<dir> stand/tests/run-in-docker.sh engine        (mounted at /engine-assets)
   Same variable for negative-controls.sh (its engine-* controls expect exact red cases).
   The awg suite needs it too (it copies the asset to /usr/bin/sing-box-awg and removes it).
-  Offline tricks there: rule-sets from a local uhttpd (VPNPOOL_SRS_BASE), a dummy default route
+  Offline tricks there: rule-sets compiled on the spot into /tmp/vpnpool/rules, a dummy default
+  route
   so an AWG endpoint can bind UDP. jq in the image has no regex (no test()/gsub()).
   awgdecode vectors: python -I stand/tests/fixtures/awg/gen-dec.py stand/tests/fixtures/awg/dec
   (deterministic; made-up keys, documentation IPs).

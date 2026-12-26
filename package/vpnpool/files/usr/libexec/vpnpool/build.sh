@@ -206,7 +206,6 @@ ENG_JSON=$(ucode "$ENGINECAP" select "$HAS_AWG" 2>/dev/null)
 printf '%s' "$ENG_JSON" | jq -e 'type == "object" and (.bin | type == "string")' >/dev/null 2>&1 \
 	|| ENG_JSON=$(jq -nc --arg b "$SB_BIN_DEFAULT" '{bin:$b, version:null, awg:false, sig:null, reason:null}')
 SB_BIN=$(printf '%s' "$ENG_JSON" | jq -r '.bin')
-SB_VER=$(printf '%s' "$ENG_JSON" | jq -r '.version // ""')
 XRAY_BIN=$(xray_bin) || XRAY_BIN=""
 [ -s "$BAD_NODES" ] || echo '{}' > "$BAD_NODES"
 jq -c --argjson eng "$ENG_JSON" --slurpfile bad "$BAD_NODES" --argjson now "$(date +%s)" --argjson ttl "$BAD_TTL" \
@@ -318,11 +317,12 @@ if [ -s "$ALIVE" ]; then
 fi
 
 # The urltest group probes the SAME URL every other "is it alive" check uses (lib.sh).
-# ... generated for the engine that runs it (VPNPOOL_SB_VERSION: http_clients on >= 1.14).
+# The site / address lists it can use are the files already on the router (rules.sh).
 # XHTTP nodes: the generator also writes the xray sidecar's config ($XRAY_NEW; none = no XHTTP
 # node in this pool). Its name ends in .json: xray picks the config format by the file name.
 rm -f "$XRAY_NEW"
-VPNPOOL_PROBE_URL=$(primary_probe_url) VPNPOOL_SB_VERSION="$SB_VER" VPNPOOL_XRAY_CONF="$XRAY_NEW" \
+/usr/libexec/vpnpool/rules.sh seed
+VPNPOOL_PROBE_URL=$(primary_probe_url) VPNPOOL_XRAY_CONF="$XRAY_NEW" \
 	ucode /usr/libexec/vpnpool/generator.uc "$NB" > "$SB_CONF.new" 2>>"$SB_DATA/build.err"
 
 # Resilient validation. A SINGLE malformed node (unsupported flow, reality without

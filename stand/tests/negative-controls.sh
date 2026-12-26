@@ -695,12 +695,15 @@ ctl awgb-check-with-stock awg fail 'awg/build-engine-awg-in-config ;awg/status-e
 	"$LIBX/build.sh" 'while ! "$SB_BIN" check -c "$SB_CONF.new"' 'while ! sing-box check -c "$SB_CONF.new"'
 ctl awgb-status-no-deferred awg fail 'awg/status-lists-deferred-node ;awg/fork-stock-31-nodes-deferred-not-cut ;awg/guard-node-dies-at-start-set-aside ' \
 	"$LIBX/status.uc" 'for (let d in deferred) {' 'for (let d in []) {'
-# generator by version (checked by RUNNING both engines)
-ctl awgb-generator-no-version-gate awg fail 'awg/generator-1.14-form ;awg/generator-1.14-runs-on-engine ;awg/generator-1.14-form-refused-by-1.12 ' \
-	"$LIBX/generator.uc" 'let SB_GE_114 = sbv ? (int(sbv[1]) > 1 || (int(sbv[1]) == 1 && int(sbv[2]) >= 14)) : false;' 'let SB_GE_114 = false;'
-# (every config with rule-sets then dies at start: the chain and the guard cases go red too)
-ctl awgb-http-client-detour-direct awg fail 'awg/generator-1.14-form ;awg/generator-1.14-runs-on-engine ;awg/chain-amnezia5-runs ;awg/guard-node-works-once-the-route-is-back ;awg/guard-port-in-use-keeps-the-change ;awg/guard-node-dies-at-start-set-aside ;awg/daemon-finds-the-engine-process ;awg/guard-rolls-back-with-the-binary-of-the-config ;awg/guard-rollback-without-a-binary-record ' \
-	"$LIBX/generator.uc" '	config.http_clients = [ { tag: HTTP_CLIENT_TAG } ];' "	config.http_clients = [ { tag: HTTP_CLIENT_TAG, detour: 'direct' } ];"
+# the lists (suite rules)
+ctl rules-list-without-a-file rules fail 'rules/no-files-yet ;rules/update-a-block-page-is-not-a-list ' \
+	"$LIBX/generator.uc" '		if (!((stat(list_path(f))?.size ?? 0) > 0)) continue;' ''
+ctl rules-block-page-taken rules fail 'rules/update-a-block-page-is-not-a-list ' \
+	"$LIBX/rules.sh" '[ -s "$NEW" ] && valid "$NEW"; then' '[ -s "$NEW" ]; then'
+ctl rules-iran-through-the-vpn rules fail 'rules/default-config ;rules/selective ;rules/where-connections-go ' \
+	"$LIBX/generator.uc" "	if (length(ir)) push(rules, { rule_set: ir, outbound: 'direct' });" "	if (length(ir)) push(rules, { rule_set: ir, outbound: 'proxy' });"
+ctl rules-no-conversion rules fail 'rules/old-lists-converted ' \
+	"$LIBX/migrate.sh" '	r=$(ucode /usr/libexec/vpnpool/iranlists.uc 2>>"$LOGF")' '	r=""'
 # the daemon: the binary it runs, the process it finds, the start guard
 ctl awgb-daemon-runs-stock awg fail 'awg/guard-no-default-route-is-not-the-node ;awg/guard-node-works-once-the-route-is-back ;awg/guard-port-in-use-keeps-the-change ;awg/guard-node-dies-at-start-set-aside ;awg/daemon-finds-the-engine-process ;awg/guard-mark-expires ;awg/guard-rolls-back-with-the-binary-of-the-config ;awg/guard-rollback-without-a-binary-record ;awg/guard-limit-two-repairs ' \
 	"$LIBX/vpnpoold" '	"$(sb_bin)" run -c "$SB_CONF"' '	sing-box run -c "$SB_CONF"'

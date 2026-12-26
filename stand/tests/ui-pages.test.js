@@ -246,7 +246,7 @@ function makePage(name, srcs, opts) {
 const MAC1 = 'aa:bb:cc:dd:ee:01', MAC2 = 'aa:bb:cc:dd:ee:02', MAC3 = 'aa:bb:cc:dd:ee:03';
 function routingStatus() {
 	return {
-		ok: true, code: 'ok', mode: 'selective', communities: [ 'russia_inside' ], domains: [ 'a.example' ],
+		ok: true, code: 'ok', mode: 'selective', communities: [ 'sanctioned' ], domains: [ 'a.example' ],
 		auto_domains: [ 'found1.example', 'found2.example' ], clients: [ '192.168.1.10' ], client_devices: [ MAC3 ],
 		settings: { client_mode: 'all', adaptive_routing: false }
 	};
@@ -292,7 +292,8 @@ function devBox(P, mac) { return P.box.querySelectorAll('input').find(c => c.val
 // every field changed (valid values)
 function changeAllRouting(P) {
 	setv(P, 'mode.mode', 'exclude');
-	setv(P, 'l_countries.russia_inside', '0');
+	setv(P, 'l_categories.sanctioned', '0');
+	for (const k of [ 'iran.iran_direct', 'block.block_ads', 'block.block_malware', 'block.block_phishing', 'block.block_cryptominers' ]) setv(P, k, '0');
 	setv(P, 'l_services.youtube', '1');
 	setv(P, 'sites.domains', 'a.example\nNew.Example\n');
 	setv(P, 'sites.adaptive_routing', '1');
@@ -302,6 +303,7 @@ function changeAllRouting(P) {
 	setv(P, 'devices.clients', '192.168.1.10\n192.168.1.77');
 }
 const ROUTING_WANT = {
+	iran_direct: false, block_ads: false, block_malware: false, block_phishing: false, block_cryptominers: false,
 	mode: 'exclude', communities: [ 'youtube' ], domains: [ 'a.example', 'New.Example' ], adaptive_routing: true,
 	auto_domains: [ 'found2.example' ], client_mode: 'include', client_devices: [ MAC2, MAC3 ], clients: [ '192.168.1.10', '192.168.1.77' ]
 };
@@ -344,7 +346,7 @@ for (const page of [ 'routing', 'settings' ]) {
 		const P = await open(page, S);
 		const sv = P.common.currentForm();
 		ok(sv && Array.isArray(sv.fields), 'the page made a form');
-		ok(sv.fields.length >= (page === 'routing' ? 8 : 26), 'positive control: fields ' + sv.fields.length);
+		ok(sv.fields.length >= (page === 'routing' ? 13 : 26), 'positive control: fields ' + sv.fields.length);
 		eq(sv.missing(), [], 'fields without an option on the page');
 		eq(sv.changes(), {}, 'changes right after loading');
 		ok(saveBtn(P) && revertBtn(P), 'one save panel: Save + Revert');
@@ -391,7 +393,7 @@ for (const page of [ 'routing', 'settings' ]) {
 		if (page === 'routing') {
 			const cu = fs.readFileSync(path.join(path.dirname(APIUC), 'common.uc'), 'utf8').match(/const VALID_COMMUNITY = \{([\s\S]*?)\};/);
 			ok(cu, 'positive control: VALID_COMMUNITY found');
-			const valid = [ ...cu[1].matchAll(/([a-z_]+): 1/g) ].map(q => q[1]).sort();
+			const valid = [ ...cu[1].matchAll(/([a-z_]+): \[/g) ].map(q => q[1]).sort();
 			ok(valid.length >= 20, 'positive control: lists of the router ' + valid.length);
 			eq(Object.keys(sv.byName.communities.o).sort(), valid, 'ready-made lists on the page vs the router');
 		}
@@ -904,7 +906,7 @@ const MUTATIONS = [
 		[ 'routing: "Search now" only once the automatic search is saved' ] ],
 	[ 'a form limit differs from the router', 'settings', "o.datatype = 'and(uinteger,range(1,64))';", "o.datatype = 'and(uinteger,range(1,128))';",
 		[ 'settings: the form sends exactly the set_config schema (keys and types), every field reachable' ] ],
-	[ 'a ready-made list the router does not know', 'routing', "[ 'roblox', 'Roblox', null ]", "[ 'roblox', 'Roblox', null ], [ 'spotify', 'Spotify', null ]",
+	[ 'a ready-made list the router does not know', 'routing', "[ 'roblox', 'Roblox', null ]", "[ 'roblox', 'Roblox', null ], [ 'hetzner', 'Hetzner', null ]",
 		[ 'routing: the form sends exactly the set_config schema (keys and types), every field reachable' ] ],
 	// review ui3 O1
 	[ 'Revert draws from the data a Save has rewritten', 'common', '\t\t\trestoreSnap(m, self.snaps[i]);', '',

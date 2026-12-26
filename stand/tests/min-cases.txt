@@ -12,5 +12,6 @@ daemon 56
 tgbot 22
 awgdecode 74
 engine 72
-awg 60
-migrate 33
+awg 58
+migrate 34
+rules 12

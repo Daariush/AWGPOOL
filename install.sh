@@ -6,9 +6,9 @@
 #   - OpenWrt <= 24.10 -> opkg (packages are .ipk)
 #
 # One-liner (install or update to the latest release):
-#   sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)
+#   sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)
 # or, if your wget lacks process substitution support:
-#   wget -O /tmp/vpnpool-install.sh https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh && sh /tmp/vpnpool-install.sh
+#   wget -O /tmp/vpnpool-install.sh https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh && sh /tmp/vpnpool-install.sh
 #
 # What it does:
 #   1. refreshes the package lists (apk update / opkg update),
@@ -24,7 +24,7 @@
 # Small-flash routers (16 MB): set VPNPOOL_RAM_SINGBOX=1 to install sing-box into
 # RAM instead of flash. vpnpool stays in flash (~128 KB); sing-box is (re)installed
 # into /tmp on every boot via a WAN-up hotplug hook. One-liner:
-#   VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)
+#   VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)
 #
 # AmneziaWG nodes: set VPNPOOL_AWG=1 to ALSO install the AmneziaWG-capable sing-box build
 # (vpnpool-engine) as a separate file /usr/bin/sing-box-awg. Stock sing-box cannot do
@@ -36,7 +36,7 @@
 # test config) before it replaces anything. Small-flash routers (VPNPOOL_RAM_SINGBOX=1) keep
 # it in RAM next to sing-box, only on routers with 256 MB of RAM or more (MemTotal >= 200 MB,
 # VPNPOOL_ENGINE_RAM_MIN_MB). One-liner:
-#   VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)
+#   VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)
 # Update it later: VPNPOOL_AWG=update (same one-liner), or /usr/libexec/vpnpool/engine.sh update
 #
 # Env overrides:
@@ -49,7 +49,7 @@
 #   VPNPOOL_ENGINE_VERSION=x that AmneziaWG build version instead of the pinned one
 set -eu
 
-REPO="roman-png/VPNpool"
+REPO="Daariush/AWGPOOL"
 TAG="${VPNPOOL_VERSION:-latest}"
 PKG_DIR="${VPNPOOL_PKG_DIR:-}"
 RAM_SINGBOX="${VPNPOOL_RAM_SINGBOX:-0}"
@@ -272,7 +272,7 @@ else
 	# flakiest hop on the target networks. Our GitHub Pages feed (github.io, served
 	# by a CDN) mirrors the same files by filename (.ipk at the root, .apk under /apk/)
 	# and is usually far more reachable — use it as a fallback for the "latest" build.
-	PAGES="https://roman-png.github.io/$(echo "$REPO" | cut -d/ -f2)"
+	PAGES="https://daariush.github.io/$(echo "$REPO" | cut -d/ -f2)"
 	[ "$PM" = apk ] && PAGES="$PAGES/apk"
 	for u in $URLS; do
 		bn="$(basename "$u")"

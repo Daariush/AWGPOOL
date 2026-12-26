@@ -28,9 +28,8 @@ DCO=$(echo "$DJSON" | jq -r '.country_iso // .country // ""' 2>/dev/null)
 
 # the engine that runs (or will run) the config (lib.sh sb_bin); `version -n` = the version only
 SBVER=$("$(sb_bin)" version -n 2>/dev/null | head -1)
-COMM_N=$(uci -q get vpnpool.routing.community | tr ' ' '\n' | grep -c .)
-CACHE=false; CACHE_KB=0
-if [ -f /tmp/vpnpool/cache.db ]; then CACHE=true; CACHE_KB=$(( $(wc -c < /tmp/vpnpool/cache.db) / 1024 )); fi
+# the site / address lists (rules.sh): {needed, present, kb}
+LISTS=$(ucode "$MODEL" lists-state 2>/dev/null); [ -n "$LISTS" ] || LISTS='{"needed":0,"present":0,"kb":0}'
 # The log is the rpcd method `logs` (lib.sh log_lines): logread is not run here — the page asks
 # for both at once, and a slow system log would hold the whole diagnostics up. "logs" stays an
 # empty list for older pages.
@@ -100,9 +99,7 @@ jq -n \
 	--arg rttab "$RT_TABLE" \
 	--arg tport "$TPROXY_PORT" \
 	--arg clash "$CLASH" \
-	--argjson comm_n "${COMM_N:-0}" \
-	--argjson cache "$CACHE" \
-	--argjson cache_kb "${CACHE_KB:-0}" \
+	--argjson lists "$LISTS" \
 	--argjson logs "$LOGS" \
 	--argjson params "$PARAMS" \
 	--argjson engine "$ENGINE" \
@@ -112,7 +109,7 @@ jq -n \
 		coexist: { podkop_running: $pod_run, podkop_table: $pod_tbl, zapret_table: $zap_tbl },
 		network: { wan_iface: $wan, gateway: $gw, internet: $inet,
 		           direct_ip: $dip, direct_country: $dco },
-		rulesets: { communities: $comm_n, cache_present: $cache, cache_kb: $cache_kb },
+		rulesets: $lists,
 		resources: { fwmark: $fwmark, route_table: $rttab, tproxy_port: $tport, clash_api: $clash, singbox_version: $sbver },
 		params: $params,
 		engine: $engine,

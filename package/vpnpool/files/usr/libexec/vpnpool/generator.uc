@@ -6,15 +6,15 @@
 //
 // Design (coexists with podkop):
 //   inbound : tproxy 127.0.0.1:<tproxy_port>  (sniff via route action)
-//   route   : sniff SNI -> our domains => "proxy"; everything else => "direct"
+//   route   : sniff SNI -> blocked lists => refused; Iran => "direct"; our lists / the rest by mode
 //   outbound: urltest "auto" (auto-ping + failover) + selector "proxy" (manual
 //             override, default auto) + the nodes + "direct"
 //   experimental.clash_api for the watchdog / LuCI.
 'use strict';
 
-import { readfile, writefile } from 'fs';
+import { readfile, writefile, stat } from 'fs';
 import { cursor } from 'uci';
-import { VALID_COMMUNITY } from './common.uc';
+import { VALID_COMMUNITY, IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, list_path } from './common.uc';
 
 let nodes_path = ARGV[0];
 let nodes = nodes_path ? json(readfile(nodes_path)) : [];
@@ -154,49 +154,26 @@ let domains = uci.get('vpnpool', 'routing', 'domain') ?? [];
 if (type(domains) != 'array')
 	domains = [domains];
 
-// community lists -> sing-box remote SRS rule-sets (itdoginfo/allow-domains).
-// sing-box downloads and auto-updates them. SRS assets live in the latest release.
+// The lists (common.uc: which file belongs to which switch / ready-made list). They are LOCAL
+// rule-sets: rules.sh downloads and refreshes the files (sing-box re-reads a file that changed), and
+// only a file that has arrived gets into the config. A remote rule-set that can't be downloaded
+// stops sing-box at start — and GitHub is often out of reach from Iran before the tunnel is up.
 let communities = uci.get('vpnpool', 'routing', 'community') ?? [];
 if (type(communities) != 'array')
 	communities = [communities];
-
-let SRS_BASE = 'https://github.com/itdoginfo/allow-domains/releases/latest/download';
-// stand tests only: a local server with the SRS files (the stand has no network)
-if (length(getenv('VPNPOOL_SRS_BASE') ?? '')) SRS_BASE = getenv('VPNPOOL_SRS_BASE');
-// VALID_COMMUNITY: the one list lives in common.uc (the settings validator uses it too).
-
-// The config is generated FOR the engine that will run it (ROADMAP 4.2): build.sh passes its
-// `version -n` in VPNPOOL_SB_VERSION (enginecap.uc). sing-box >= 1.14 downloads rule-sets
-// through an HTTP client: `download_detour` is deprecated there (removed in 1.16) and the
-// implicit default client is deprecated too (it dials through the DEFAULT outbound = our
-// urltest). So on >= 1.14: a top-level http client WITHOUT a detour (= a plain direct dial)
-// as route.default_http_client. NOT `detour: "direct"`: 1.14 refuses that at the first download
-// ("detour to an empty direct outbound makes no sense" — a runtime error `check` does not see).
-// 1.12/1.13 (and an unknown version) keep download_detour, which they need.
-let SB_VER = getenv('VPNPOOL_SB_VERSION') ?? '';
-let sbv = match(SB_VER, /^([0-9]+)\.([0-9]+)/);
-let SB_GE_114 = sbv ? (int(sbv[1]) > 1 || (int(sbv[1]) == 1 && int(sbv[2]) >= 14)) : false;
-let HTTP_CLIENT_TAG = 'vpnpool-direct';
-
-let rule_sets = [];
-let comm_tags = [];
-for (let c in communities) {
-	if (!VALID_COMMUNITY[c])
-		continue;
-	let tag = 'comm-' + c;
-	let rs = {
-		type: 'remote',
-		tag: tag,
-		format: 'binary',
-		url: SRS_BASE + '/' + c + '.srs',
-		update_interval: '24h'
-	};
-	// < 1.14: download_detour routes the SRS download via the "direct" outbound (so it does not
-	// loop through the proxy before that is up) — verified on 1.12.25. >= 1.14: route
-	// default_http_client below (see SB_GE_114).
-	if (!SB_GE_114) rs.download_detour = 'direct';
-	push(rule_sets, rs);
-	push(comm_tags, tag);
+let rule_sets = [], rs_seen = {};
+// the rule-set tags (= file names) of the given files that are on the router
+function lists(files) {
+	let tags = [];
+	for (let f in files) {
+		if (!((stat(list_path(f))?.size ?? 0) > 0)) continue;
+		if (!rs_seen[f]) {
+			rs_seen[f] = 1;
+			push(rule_sets, { type: 'local', tag: f, format: 'binary', path: list_path(f) });
+		}
+		if (index(tags, f) < 0) push(tags, f);
+	}
+	return tags;
 }
 
 // collect node tags
@@ -386,13 +363,33 @@ else if (antidpi == '1' || antidpi == 'on')
 push(rules, { inbound: [ 'test-mixed-in' ], outbound: 'proxy' });
 if (length(node_tags))
 	push(rules, { inbound: [ 'node-test-in' ], outbound: 'vpnpool-test' });
-if (length(comm_tags))
-	push(rules, { rule_set: comm_tags, outbound: listed_ob });
+
+// The order decides (the first matching rule wins):
+//   1. your own sites - before the blocking, so a site a list blocks by mistake can be let through;
+//   2. ads, malware, phishing, cryptominers -> refused. no_drop: a page with many ads would
+//      otherwise make sing-box go from refusing at once to silence, and the page would hang;
+//   3. Iranian sites and addresses -> direct, in any mode;
+//   4. the ready-made lists.
 if (length(domains))
 	push(rules, { domain_suffix: domains, outbound: listed_ob });
+let blocked = [];
+for (let o, files in BLOCK_LISTS) if (on_opt(uci, o)) blocked = [ ...blocked, ...files ];
+blocked = lists(blocked);
+if (length(blocked))
+	push(rules, { rule_set: blocked, action: 'reject', no_drop: true });
+if (on_opt(uci, 'iran_direct')) {
+	push(rules, { domain_suffix: IRAN_SUFFIXES, outbound: 'direct' });
+	let ir = lists(IRAN_LISTS);
+	if (length(ir)) push(rules, { rule_set: ir, outbound: 'direct' });
+}
+let comm = [];
+for (let c in communities) comm = [ ...comm, ...(VALID_COMMUNITY[c] ?? []) ];
+comm = lists(comm);
+if (length(comm))
+	push(rules, { rule_set: comm, outbound: listed_ob });
 
 // Adaptive routing: domains auto-detected as blocked-for-direct (adaptive.sh) always
-// go through the proxy, regardless of selective/exclude mode.
+// go through the proxy, regardless of selective/exclude mode (Iranian sites stay direct).
 let adaptive = opt('main', 'adaptive_routing', '0');
 let auto_domains = uci.get('vpnpool', 'routing', 'auto_domain') ?? [];
 if (type(auto_domains) != 'array')
@@ -410,8 +407,6 @@ let route = {
 };
 if (length(rule_sets))
 	route.rule_set = rule_sets;
-if (length(rule_sets) && SB_GE_114)
-	route.default_http_client = HTTP_CLIENT_TAG;
 
 // ---- inbound (tproxy) ----
 // NOTE: omit "network" so tproxy listens on BOTH tcp and udp. The field is a
@@ -471,8 +466,6 @@ let config = {
 };
 if (dns)
 	config.dns = dns;
-if (length(rule_sets) && SB_GE_114)
-	config.http_clients = [ { tag: HTTP_CLIENT_TAG } ];   // no detour = direct dial (see SB_GE_114)
 config.inbounds = inbounds;
 if (length(endpoints))
 	config.endpoints = endpoints;          // sing-box >=1.13 WireGuard/AmneziaWG endpoints

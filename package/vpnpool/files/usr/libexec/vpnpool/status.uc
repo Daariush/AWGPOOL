@@ -18,7 +18,7 @@
 import { readfile, stat, lsdir, popen, access, open } from 'fs';
 import { cursor } from 'uci';
 import { read_json, mask_url, mask_token, str_key, as_list, SB_AWG, engine_cap,
-	is_id, subs_of, fav_read, sub_device_auto, DEFAULT_UAS } from './common.uc';
+	is_id, subs_of, fav_read, sub_device_auto, DEFAULT_UAS, lists_state } from './common.uc';
 
 const SB = '/tmp/vpnpool';
 const CONF = '/etc/vpnpool';
@@ -410,6 +410,7 @@ printf('%J\n', {
 	manual_nodes: as_list(M.manual_node, true),
 	auto_domains: as_list(RT.auto_domain, true),
 	communities: as_list(RT.community, true),
+	lists: lists_state(U),   // {needed, present, kb}: the site / address lists (rules.sh)
 	// ---- legacy fields of the older screens (stage 7 drops them): tags instead of ids, one
 	// "primary" subscription (the first one that takes every node), extra ones, pick sources
 	subscription: primary ? { url: primary.url, expire: primary.expire, used: primary.used ?? 0, total: primary.total ?? 0 }
@@ -439,6 +440,11 @@ printf('%J\n', {
 		ipv6: o('ipv6', 'block'),
 		killswitch: o('killswitch', '0') == '1',
 		dns_protect: o('dns_protect', '0') == '1',
+		iran_direct: o('iran_direct', '1') != '0',
+		block_ads: o('block_ads', '1') != '0',
+		block_malware: o('block_malware', '1') != '0',
+		block_phishing: o('block_phishing', '1') != '0',
+		block_cryptominers: o('block_cryptominers', '1') != '0',
 		preferred_id: pref_id,
 		favorites_only: o('favorites_only', '0') == '1',
 		preferred_node: tag_of[pref_id] ?? '',   // legacy: the tag

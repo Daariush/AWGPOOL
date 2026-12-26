@@ -22,7 +22,7 @@ var txt = common.txt;
 var LOG_LINES = [ 50, 200, 500 ];
 var LOG_DEFAULT = 200;
 // shown to be typed on the router (SSH); data, not texts
-var CMD_INSTALL = 'VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)';
+var CMD_INSTALL = 'VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)';
 var CMD_UPDATE = '/usr/libexec/vpnpool/engine.sh update';
 
 var CSS = [
@@ -186,8 +186,7 @@ return view.extend({
 				row(_('Program names used to download subscriptions'), p.sub_ua ? _('only %s (set in Settings)').format(p.sub_ua)
 					: (p.probe_ua || _('the standard list')), p.sub_ua ? 'sub_ua' : 'probe_ua'),
 				row(_('Engine process number'), s.singbox_pid),
-				row(_('Ready-made lists in use'), rs.communities),
-				row(_('Copy of the ready-made lists'), rs.cache_present ? _('%d KB').format(+rs.cache_kb || 0) : _('none yet')),
+				row(_('Site lists on the router'), _('%d of %d').format(+rs.present || 0, +rs.needed || 0) + (rs.kb ? ' · ' + _('%d KB').format(+rs.kb) : '')),
 				row(_('Internet connection of the router'), [ n.wan_iface, n.gateway ].filter(Boolean).join(' · ') || null)
 			])
 		];

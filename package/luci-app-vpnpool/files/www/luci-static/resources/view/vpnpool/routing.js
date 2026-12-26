@@ -15,41 +15,39 @@
 var E = common.E;
 var txt = common.txt;
 
-// Ready-made lists (the community lists the router downloads and keeps up to date), by group:
+// Ready-made lists (the router downloads them and keeps them up to date), by group:
 // [ key, title, description ]
 var LIST_GROUPS = [
-	{ id: 'countries', title: _('Ready-made lists: by country'), items: [
-		[ 'russia_inside', _('Blocked in Russia'), _('Blocked sites, and foreign services that are closed to Russia themselves. Includes most of the lists below.') ],
-		[ 'russia_outside', _('Russian sites from abroad'), _('Russian sites that open only from a Russian address. For a router outside Russia with a node in Russia.') ]
-	] },
 	{ id: 'categories', title: _('Ready-made lists: by kind'), items: [
-		[ 'block', _('Blocked sites'), _('Sites the providers block on the authorities\' demand.') ],
-		[ 'geoblock', _('Services closed to Russia'), _('Foreign services that do not open from Russian addresses themselves.') ],
-		[ 'news', _('News'), _('News sites and media.') ],
+		[ 'sanctioned', _('Services closed to Iran'), _('Foreign services that refuse Iranian addresses themselves.') ],
+		[ 'social', _('Social networks'), _('Instagram, X, TikTok, Facebook and others together.') ],
+		[ 'ai', _('AI services'), _('ChatGPT, Claude, Gemini and others.') ],
+		[ 'games', _('Games'), null ],
 		[ 'anime', _('Anime'), _('Anime sites.') ],
-		[ 'porn', _('Adult sites'), null ],
-		[ 'hdrezka', 'HDRezka', _('Online cinema.') ]
+		[ 'porn', _('Adult sites'), null ]
 	] },
 	{ id: 'services', title: _('Ready-made lists: services'), items: [
 		[ 'youtube', 'YouTube', null ],
 		[ 'telegram', 'Telegram', null ],
-		[ 'discord', 'Discord', null ],
 		[ 'meta', 'Instagram, Facebook, WhatsApp', null ],
 		[ 'twitter', 'X (Twitter)', null ],
 		[ 'tiktok', 'TikTok', null ],
-		[ 'google_ai', _('Google AI (Gemini)'), _('Google AI services, which Google closes to Russia.') ],
+		[ 'discord', 'Discord', null ],
+		[ 'signal', 'Signal', null ],
+		[ 'reddit', 'Reddit', null ],
+		[ 'google', 'Google', null ],
 		[ 'google_play', 'Google Play', null ],
-		[ 'google_meet', 'Google Meet', null ],
+		[ 'github', 'GitHub', null ],
+		[ 'netflix', 'Netflix', null ],
+		[ 'spotify', 'Spotify', null ],
+		[ 'steam', 'Steam', null ],
 		[ 'roblox', 'Roblox', null ]
 	] },
 	{ id: 'hosting', title: _('Ready-made lists: hosting providers'),
 	  descr: _('Addresses of large hosting providers. Turn them on only if sites hosted there do not open: these lists are big.'), items: [
-		[ 'hodca', _('All large hosting providers'), _('Hetzner, OVH, DigitalOcean, Cloudflare, Amazon and Akamai together.') ],
 		[ 'cloudflare', 'Cloudflare', null ],
 		[ 'cloudfront', 'Amazon CloudFront', null ],
-		[ 'digitalocean', 'DigitalOcean', null ],
-		[ 'hetzner', 'Hetzner', null ],
-		[ 'ovh', 'OVH', null ]
+		[ 'digitalocean', 'DigitalOcean', null ]
 	] }
 ];
 
@@ -61,10 +59,18 @@ LIST_GROUPS.forEach(function(g) {
 function lc(s) { return String(s == null ? '' : s).toLowerCase(); }
 function settings(st) { return (st && st.settings) || {}; }
 
+// a switch that is on unless the router says it is off
+function onUnlessOff(k) { return function(st) { return settings(st)[k] !== false; }; }
+
 // The page's settings: set_config field <-> form option (common.formSaver, kinds there).
 var FIELDS = [
 	{ f: 'mode', o: 'mode.mode', t: 'str', v: function(st) { return st.mode === 'exclude' ? 'exclude' : 'selective'; } },
-	{ f: 'communities', o: COMMUNITY_OPT, t: 'set', at: 'l_countries.russia_inside', label: _('Ready-made lists'),
+	{ f: 'iran_direct', o: 'iran.iran_direct', t: 'bool', v: onUnlessOff('iran_direct') },
+	{ f: 'block_ads', o: 'block.block_ads', t: 'bool', v: onUnlessOff('block_ads') },
+	{ f: 'block_malware', o: 'block.block_malware', t: 'bool', v: onUnlessOff('block_malware') },
+	{ f: 'block_phishing', o: 'block.block_phishing', t: 'bool', v: onUnlessOff('block_phishing') },
+	{ f: 'block_cryptominers', o: 'block.block_cryptominers', t: 'bool', v: onUnlessOff('block_cryptominers') },
+	{ f: 'communities', o: COMMUNITY_OPT, t: 'set', at: 'l_categories.sanctioned', label: _('Ready-made lists'),
 	  v: function(st) { return Array.isArray(st.communities) ? st.communities : []; } },
 	{ f: 'domains', o: 'sites.domains', t: 'lines', v: function(st) { return Array.isArray(st.domains) ? st.domains : []; } },
 	{ f: 'adaptive_routing', o: 'sites.adaptive_routing', t: 'bool', v: function(st) { return !!settings(st).adaptive_routing; } },
@@ -201,7 +207,30 @@ return view.extend({
 		o.value('selective', card(_('Only the chosen sites'),
 			_('The ready-made lists and your sites go through the VPN, everything else goes directly. Faster, and saves the VPN traffic.')));
 		o.value('exclude', card(_('Everything except the chosen sites'),
-			_('All traffic goes through the VPN; the ready-made lists and your sites go directly.')));
+			_('Sites open through the VPN; Iranian sites, the ready-made lists and your sites go directly.')));
+
+		// ---- Iran
+		s = m.section(form.NamedSection, 'iran', 'iran', _('Iranian sites'));
+		var ls = st.lists;
+		if (ls && ls.needed > 0 && ls.present < ls.needed) {
+			o = s.option(Hint, 'lists_wait', '');
+			o.hint = _('The lists are still being downloaded: %d of %d are on the router. This happens by itself while the VPN is on.').format(ls.present, ls.needed);
+		}
+		o = s.option(form.Flag, 'iran_direct', _('Iranian sites go directly'),
+			_('Iranian sites and addresses open past the VPN, in any mode. Banks and government sites often refuse foreign addresses.'));
+		o.default = '1';
+
+		// ---- what is refused
+		s = m.section(form.NamedSection, 'block', 'block', _('Blocking'),
+			_('Refused for every device that uses the routes on this page. If a site you need stops opening, add it to your sites below.'));
+		[ [ 'block_ads', _('Ads'), _('Advertising and tracking addresses.') ],
+		  [ 'block_malware', _('Malware'), null ],
+		  [ 'block_phishing', _('Phishing'), _('Fake sites that steal passwords and money.') ],
+		  [ 'block_cryptominers', _('Cryptominers'), null ]
+		].forEach(function(it) {
+			o = s.option(form.Flag, it[0], it[1], it[2]);
+			o.default = '1';
+		});
 
 		// ---- ready-made lists, by group
 		LIST_GROUPS.forEach(function(g, gi) {

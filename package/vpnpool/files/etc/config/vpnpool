@@ -9,7 +9,16 @@ config vpnpool 'main'
 	# ids moved once by migrate.sh (awgid.uc).
 	option awg_id_v '2'
 	option enabled '0'
-	option mode 'selective'
+	# exclude = everything through the VPN except Iranian sites (iran_direct), the ready-made
+	# lists and your sites; selective = only the ready-made lists and your sites through it.
+	option mode 'exclude'
+	# Iranian sites and addresses go directly, past the VPN, in any mode.
+	option iran_direct '1'
+	# Refused in any mode. A site blocked by mistake: add it to your sites (routing.domain).
+	option block_ads '1'
+	option block_malware '1'
+	option block_phishing '1'
+	option block_cryptominers '1'
 	# Subscriptions: one 'config subscription' section each (below), all equal — each with its
 	# own expiry, quota and "updated". Your own nodes: list manual_node (links); AmneziaWG /
 	# WireGuard nodes are files /etc/vpnpool/awg/<id>.conf.
@@ -112,7 +121,7 @@ config vpnpool 'main'
 	option telegram_chat ''
 	# Two-way control bot (/status /nodes /switch /on /off /refresh)
 	option telegram_control '0'
-	# Reach Telegram through the tunnel (api.telegram.org is blocked in RU)
+	# Reach Telegram through the tunnel (api.telegram.org is blocked in Iran)
 	option telegram_via_proxy '1'
 	# --- non-colliding resources (discovered; MUST differ from podkop/zapret) ---
 	# podkop: mark 0x100000, table podkop(pri105), tproxy :1602, clash :9090
@@ -143,10 +152,11 @@ config vpnpool 'main'
 #	option mode 'all'          # all = take every node | pick = only the node IDs listed in pick
 #	list pick '0123456789ab'
 
-# Selective routing lists. Starter set mirrors podkop; fully editable.
+# Ready-made lists (Chocolate4U/Iran-sing-box-rules; the names are in common.uc VALID_COMMUNITY)
+# and your sites (list domain): through the VPN in mode selective, past it in mode exclude.
 config routing 'routing'
-	list community 'telegram'
-	list community 'russia_inside'
+	# list community 'sanctioned'
+	# list domain 'example.com'
 	# auto_domain: domains auto-detected as blocked-for-direct by adaptive routing
 	# (always routed through the proxy when adaptive_routing=1). Managed via the UI.
 	# list auto_domain 'example.com'

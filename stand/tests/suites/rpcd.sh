@@ -651,6 +651,7 @@ expect_eq "the second one removed" "$(subs_tsv | cut -f4)" 'https://e1.example.c
 end
 
 reset_state
+uci add_list vpnpool.routing.community=telegram; uci commit vpnpool
 printf "config vpnpool 'main'\n\toption failover_interval '55'\n" > "$FXR/partial.cfg"
 rcall import "$(jq -nc --rawfile c "$FXR/partial.cfg" '{config:$c}')"
 begin "rpcd/import/partial-config-refused"

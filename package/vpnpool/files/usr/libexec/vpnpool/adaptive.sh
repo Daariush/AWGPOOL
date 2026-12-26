@@ -48,6 +48,7 @@ PSL2=$(tr '\n' ' ' <<'EOF'
  com.au net.au org.au edu.au gov.au co.nz org.nz net.nz co.jp ne.jp or.jp ac.jp go.jp
  co.kr or.kr ne.kr com.cn net.cn org.cn gov.cn edu.cn com.hk com.tw com.sg com.my
  co.in net.in org.in co.id com.br net.br org.br com.ar com.mx com.tr org.tr net.tr
+ ac.ir co.ir gov.ir id.ir net.ir org.ir sch.ir
  co.za com.ua net.ua org.ua in.ua kiev.ua com.ru net.ru org.ru pp.ru msk.ru spb.ru
  com.kz org.kz com.by co.il org.il com.pl net.pl org.pl com.ng com.eg com.sa com.vn
  github.io blogspot.com appspot.com herokuapp.com cloudfront.net
@@ -68,9 +69,12 @@ base_domain() {   # $1=host
 }
 
 added=0
+IRAN=$(uci -q get vpnpool.main.iran_direct)
 for host in $HOSTS; do
 	[ "$added" -ge "$MAXNEW" ] && break
 	[ -n "$host" ] || continue
+	# Iranian sites always go directly (generator.uc): nothing to find out
+	[ "$IRAN" = 0 ] || case "$host" in *.[iI][rR]) continue ;; esac
 	# a fresh verdict (object with t within TTL) -> skip
 	fresh=$(jq -r --arg h "$host" --argjson now "$NOW" --argjson ttl "$TTL" \
 		'(.[$h] // null) | if type=="object" and ((.t // 0) + $ttl) > $now then "y" else "" end' "$WORK" 2>/dev/null)
