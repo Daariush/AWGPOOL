@@ -115,11 +115,17 @@ function needed_lists(u) {
 	return keys(seen);
 }
 function list_path(f) { return RULES_DIR + '/' + f + '.srs'; }
-// the state of the lists: how many the config needs, how many have arrived, their size
+// the state of the lists: how many the config needs, how many have arrived, their size, when
+// the one checked longest ago was checked (0 = none is here)
 function lists_state(u) {
-	let need = needed_lists(u), n = 0, bytes = 0;
-	for (let f in need) { let z = stat(list_path(f))?.size ?? 0; if (z > 0) { n++; bytes += z; } }
-	return { needed: length(need), present: n, kb: int((bytes + 1023) / 1024) };
+	let need = needed_lists(u), n = 0, bytes = 0, at = 0;
+	for (let f in need) {
+		let s = stat(list_path(f));
+		if (!(s?.size > 0)) continue;
+		n++; bytes += s.size;
+		if (!at || s.mtime < at) at = s.mtime;
+	}
+	return { needed: length(need), present: n, kb: int((bytes + 1023) / 1024), checked_at: at };
 }
 
 // JSON file -> value, or `def` when missing / unparsable.

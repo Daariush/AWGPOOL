@@ -103,6 +103,28 @@ begin "rules/update-refreshes-an-old-list"
 expect_eq "only that one" "$(mock_calls GET)" 1
 expect_eq "sing-box re-reads it itself: no rebuild" "$(signals_seen USR1)" 0
 end
+# "Update now": everything, whatever its age
+srs "$RW/newer.srs" two.example
+now() { rm -f "$RW/res"; sh $LX/rules.sh update --now "$RW/res" >/dev/null 2>&1; NOWR=$(cat "$RW/res" 2>/dev/null); }
+: > /tmp/curlmock/calls.log; now
+begin "rules/update-now-asks-for-every-list"
+expect_eq "all eight, none of them due" "$(mock_calls GET)" 8
+expect_eq "outcome: nothing new" "$NOWR" '{"total":8,"changed":0,"failed":[]}'
+end
+mock_on; mock_rule "P GET $GHR/geoip-ir.srs" 200 "$RW/newer.srs"; mock_rule "P GET $GHR/geosite-ir.srs" 404; mock_rule "GET $GHR/geosite-ir.srs" 404
+mock_rule "GET $CDNR/geosite-ir.srs" 404; mock_rule "P GET $CDNR/geosite-ir.srs" 404; mock_rule "P GET $GHR/*" 200 "$RW/good.srs"
+touch -d '2026-01-02 00:00:00' "$RD/geosite-ir.srs"; _old=$(date -r "$RD/geosite-ir.srs" +%s); now
+begin "rules/update-now-says-what-came-and-what-failed"
+expect_eq "outcome" "$NOWR" '{"total":8,"changed":1,"failed":["geosite-ir"]}'
+expect_true "the new version is in place" cmp -s "$RW/newer.srs" "$RD/geoip-ir.srs"
+expect_true "the list that failed stays in use" [ -s "$RD/geosite-ir.srs" ]
+expect_jq "the page's date is that of the oldest one" "$(ucode $LX/model.uc lists-state)" ".present==8 and .checked_at==$_old"
+end
+sleep 4 & _lp=$!; echo "$_lp" > "$RD/.lock"; _t0=$(date +%s); now; _t1=$(date +%s)
+begin "rules/update-now-waits-for-the-running-one"
+expect_true "waited" [ $((_t1 - _t0)) -ge 3 ]
+expect_jq "and did its own" "$NOWR" '.total==8'
+end
 rm -rf "$RD"; mkdir -p "$RD"; sh $LX/rules.sh seed
 begin "rules/seed-after-a-reboot"
 expect_eq "the flash copies are back" "$(have)" 8

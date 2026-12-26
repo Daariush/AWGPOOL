@@ -11,7 +11,7 @@
 //                                          answer of this command) the more telling of the two
 //   ucode model.uc lists                   the site / address lists the config needs, one name per line
 //                                          (common.uc needed_lists; rules.sh downloads them)
-//   ucode model.uc lists-state             {needed, present, kb} of these lists
+//   ucode model.uc lists-state             {needed, present, kb, checked_at} of these lists
 //   ucode model.uc pick <sub id>           the ids a "pick" subscription takes, one per line
 //   ucode model.uc hidden                  the ids the user hid, one per line
 //   ucode model.uc fav-active <links> <json>  the favourites that join the pool from the archive

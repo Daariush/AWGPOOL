@@ -269,7 +269,8 @@ A connection is checked in this order; the first match decides:
 
 The lists are ~1.4 MB. The router downloads them itself, checks them, refreshes them daily and keeps a copy in
 flash if there is room, so a reboot without internet or a blocked GitHub doesn't stop the VPN. Until they arrive
-only `.ir` addresses go directly.
+only `.ir` addresses go directly. *Routes → Updating the lists → Update now* downloads them again at once and shows
+when they were last updated.
 
 An upgraded configuration is converted: the Russian lists are replaced by the closest ones here (the untouched
 starter set becomes the new default).

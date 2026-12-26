@@ -1028,6 +1028,8 @@ ctl dns-flag-ignored dns fail 'dns/redirect-only-when-it-can-be-answered ' \
 	"$LIBX/route.sh" ' && [ ! -e "$DNS_DOWN" ]' ''
 ctl dns-custom-without-address dns fail 'dns/set_config ;dns/status ' \
 	"$LIBX/api.uc" "if (val(k) == 'custom' && " "if (false && "
+ctl rules-now-only-old rules fail 'rules/update-now-asks-for-every-list ;rules/update-now-says-what-came-and-what-failed ' \
+	"$LIBX/rules.sh" 'if [ -n "$RESULT" ] || [ ! -s' 'if [ ! -s'
 wait
 for n in $NC_ORDER; do
 	o="$TMPBASE/$n.out"

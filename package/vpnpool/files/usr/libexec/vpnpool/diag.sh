@@ -28,7 +28,7 @@ DCO=$(echo "$DJSON" | jq -r '.country_iso // .country // ""' 2>/dev/null)
 
 # the engine that runs (or will run) the config (lib.sh sb_bin); `version -n` = the version only
 SBVER=$("$(sb_bin)" version -n 2>/dev/null | head -1)
-# the site / address lists (rules.sh): {needed, present, kb}
+# the site / address lists (rules.sh): {needed, present, kb, checked_at}
 LISTS=$(ucode "$MODEL" lists-state 2>/dev/null); [ -n "$LISTS" ] || LISTS='{"needed":0,"present":0,"kb":0}'
 # DNS of the devices: on = chosen in Settings, active = the redirect is in place now; vpn / direct =
 # the server of each kind answers (both asked at once)

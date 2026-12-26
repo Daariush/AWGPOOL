@@ -170,32 +170,6 @@ function sequence(list, fn) {
 	}, Promise.resolve()).then(function() { return res; });
 }
 
-// Poll a background job's result method (speedtest_result / unlock_result / probe_result) until
-// it no longer runs. A reply ok:false is the job's own result (rejects with it); only
-// connection hiccups are retried. Rejects common.Error('timeout') after `timeout` ms.
-function pollResult(method, timeout, interval) {
-	interval = interval || 2000;
-	var deadline = Date.now() + (timeout || 90000);
-	return new Promise(function(resolve, reject) {
-		function next() {
-			if (Date.now() + interval > deadline) return reject(new common.Error('timeout', method));
-			window.setTimeout(step, interval);
-		}
-		function step() {
-			common.call(method, {}, { quiet: true }).then(function(r) {
-				if (r && r.running) return next();
-				if (r && r.code === 'idle') return reject(new common.Error('failed', method, r));
-				resolve(r);
-			}, function(e) {
-				if (e instanceof common.Error && e.reply) return reject(e);
-				if (e instanceof common.Error && (e.code === 'connection' || e.code === 'timeout')) return next();
-				reject(e);
-			});
-		}
-		next();
-	});
-}
-
 // Run fn() from a button: the button is busy until the promise settles; after it,
 // disabledAfter() decides whether it stays disabled (ui.createHandlerFn would always enable it).
 function busyClick(btn, fn, disabledAfter) {
@@ -329,7 +303,7 @@ function probe(url) {
 	return common.call('probe_source', { url: url }, { quiet: true }).then(function(r) {
 		if (r && r.code === 'already_running') throw new common.Error('probe_busy', 'probe_source', r);
 		var job = r && r.job;
-		return pollResult('probe_result', 120000).then(function(res) {
+		return common.pollResult('probe_result', 120000).then(function(res) {
 			if (job != null && (!res || res.job !== job)) throw new common.Error('probe_busy', 'probe_result', res);
 			return res || {};
 		}, function(e) {
@@ -894,7 +868,7 @@ return view.extend({
 			common.toast((kind === 'speedtest')
 				? _('Testing the speed of %s: for a moment the router sends its traffic through this node.').format(name)
 				: _('Checking which services open through %s: for a moment the router sends its traffic through this node.').format(name));
-			return pollResult(start + '_result', 120000).then(function(res) {
+			return common.pollResult(start + '_result', 120000).then(function(res) {
 				if (kind === 'speedtest') {
 					self.speed[n.id] = res.mbps;
 					common.toast(_('%s: %s Mbit/s').format(name, res.mbps));

@@ -4,6 +4,8 @@
 #   rules.sh seed     put the copies saved in flash back into RAM (build.sh, before the generator)
 #   rules.sh update   download the lists the config needs that are missing or a day old (the
 #                     daemon, every few minutes: nothing due = exits at once)
+#   rules.sh update --now <file>   all of them, whatever their age ("Update now" on the Routes
+#                     page); <file> gets the outcome {total, changed, failed: [names]}
 # The lists live in RAM ($RULES_DIR); sing-box re-reads a file that changed by itself. When a list
 # arrives that was not there before, the daemon is signalled to build the config with it.
 # GitHub is unreliable from Iran, so sing-box never downloads anything itself (a remote rule-set
@@ -37,18 +39,31 @@ if [ "$1" = seed ]; then
 	done
 	exit 0
 fi
-[ "$1" = update ] || { echo "usage: rules.sh seed | update" >&2; exit 2; }
+[ "$1" = update ] || { echo "usage: rules.sh seed | update [--now <result file>]" >&2; exit 2; }
+RESULT=""; [ "${2:-}" = --now ] && RESULT=${3:?}
 
 NEED=$(ucode "$MODEL" lists 2>/dev/null)
 TODO=""
 for f in $NEED; do
-	if [ ! -s "$RULES_DIR/$f.srs" ] || older_than "$RULES_DIR/$f.srs" "$MAX_AGE"; then TODO="$TODO $f"; fi
+	if [ -n "$RESULT" ] || [ ! -s "$RULES_DIR/$f.srs" ] || older_than "$RULES_DIR/$f.srs" "$MAX_AGE"; then TODO="$TODO $f"; fi
 done
-[ -n "$TODO" ] || { rm -f "$MISSING"; exit 0; }
+CHANGED=0
+result() {   # the outcome for the page (TODO = what could not be downloaded)
+	[ -n "$RESULT" ] || return 0
+	# shellcheck disable=SC2086
+	jq -nc --argjson t "$(echo $NEED | wc -w)" --argjson c "$CHANGED" --arg f "$TODO" \
+		'{total: $t, changed: $c, failed: ($f | split(" ") | map(select(. != "")))}' > "$RESULT.tmp.$$" && mv -f "$RESULT.tmp.$$" "$RESULT"
+}
+[ -n "$TODO" ] || { rm -f "$MISSING"; result; exit 0; }
 
 LOCK="$RULES_DIR/.lock"
 clear_stale_lock "$LOCK"
-( set -C; echo $$ > "$LOCK" ) 2>/dev/null || exit 0
+# the daemon's own update is running: the asked one waits for it, a planned one is not needed
+until ( set -C; echo $$ > "$LOCK" ) 2>/dev/null; do
+	[ -n "$RESULT" ] || exit 0
+	sleep 2
+	clear_stale_lock "$LOCK"
+done
 NEW="$RULES_DIR/.new.srs"
 trap 'rm -f "$LOCK" "$NEW"' EXIT
 trap 'exit 143' INT TERM HUP
@@ -78,7 +93,7 @@ get_all() {   # $1=base address [$2=proxy]: takes what it can from TODO, leaves 
 		if [ "$rc" = 0 ] && [ -s "$NEW" ] && valid "$NEW"; then
 			[ -s "$RULES_DIR/$f.srs" ] || ARRIVED=1
 			if cmp -s "$NEW" "$RULES_DIR/$f.srs"; then touch "$RULES_DIR/$f.srs"
-			else mv -f "$NEW" "$RULES_DIR/$f.srs"; fi
+			else mv -f "$NEW" "$RULES_DIR/$f.srs"; CHANGED=$((CHANGED + 1)); fi
 			store "$f"
 			continue
 		fi
@@ -114,6 +129,7 @@ else
 	rm -f "$MISSING"
 	log "lists: up to date"
 fi
+result
 if [ "$ARRIVED" = 1 ]; then
 	log "lists: new lists have arrived, rebuilding the config"
 	signal_daemon USR1
