@@ -6,14 +6,77 @@
 import { readfile, writefile, stat, open, rename, unlink, popen, access, mkdir, chmod } from 'fs';
 import { rand } from 'math';
 
-// Community rule-set names (itdoginfo/allow-domains SRS assets). The ONE list: generator.uc
-// builds the rule-sets from it, the settings validator (api.uc) refuses anything else.
-const VALID_COMMUNITY = {
-	russia_inside: 1, russia_outside: 1, geoblock: 1, block: 1,
-	porn: 1, news: 1, anime: 1, youtube: 1, hdrezka: 1, tiktok: 1, google_ai: 1,
-	google_play: 1, google_meet: 1, hodca: 1, discord: 1, meta: 1, twitter: 1,
-	cloudflare: 1, cloudfront: 1, digitalocean: 1, hetzner: 1, ovh: 1, telegram: 1, roblox: 1
+// ---- the site and address lists (Chocolate4U/Iran-sing-box-rules, branch rule-set) ----
+// Files there are <name>.srs; rules.sh downloads the ones the config needs (needed_lists below)
+// into RULES_DIR and generator.uc uses the ones that have arrived as LOCAL rule-sets: a list that
+// can't be downloaded never keeps sing-box from starting (GitHub is unreliable from Iran).
+const RULES_DIR = getenv('VPNPOOL_RULES_DIR') ?? '/tmp/vpnpool/rules';
+// Iranian sites and addresses -> direct (uci main.iran_direct, on unless '0')
+const IRAN_LISTS = [ 'geosite-ir', 'geoip-ir' ];
+// The country's own top-level domains (.ir and the Persian one): work before the lists arrive
+const IRAN_SUFFIXES = [ '.ir', '.xn--mgba3a4f16a' ];
+// Refused in any mode (uci main.<option>, each on unless '0')
+const BLOCK_LISTS = {
+	block_ads: [ 'geosite-category-ads-all' ],
+	block_malware: [ 'geosite-malware', 'geoip-malware' ],
+	block_phishing: [ 'geosite-phishing', 'geoip-phishing' ],
+	block_cryptominers: [ 'geosite-cryptominers' ]
 };
+// Ready-made lists (uci routing.community) -> their files. The ONE list: generator.uc builds the
+// rules from it, the settings validator (api.uc) refuses anything else.
+const VALID_COMMUNITY = {
+	sanctioned: [ 'geosite-sanctioned' ],
+	social: [ 'geosite-social' ],
+	ai: [ 'geosite-category-ai-!cn' ],
+	youtube: [ 'geosite-youtube' ],
+	telegram: [ 'geosite-telegram', 'geoip-telegram' ],
+	meta: [ 'geosite-meta', 'geoip-facebook' ],
+	twitter: [ 'geosite-twitter', 'geoip-twitter' ],
+	tiktok: [ 'geosite-tiktok' ],
+	discord: [ 'geosite-discord' ],
+	reddit: [ 'geosite-reddit' ],
+	signal: [ 'geosite-signal' ],
+	google: [ 'geosite-google' ],
+	google_play: [ 'geosite-google-play' ],
+	github: [ 'geosite-github' ],
+	netflix: [ 'geosite-netflix' ],
+	spotify: [ 'geosite-spotify' ],
+	games: [ 'geosite-category-games' ],
+	steam: [ 'geosite-steam' ],
+	roblox: [ 'geosite-roblox' ],
+	anime: [ 'geosite-anime' ],
+	porn: [ 'geosite-nsfw' ],
+	cloudflare: [ 'geoip-cloudflare' ],
+	cloudfront: [ 'geoip-cloudfront' ],
+	digitalocean: [ 'geoip-digitalocean' ]
+};
+// Lists of earlier versions (made for Russian networks) -> what takes their place when the config
+// is converted (iranlists.uc). An old backup that names them can still be restored.
+const OLD_COMMUNITY = {
+	russia_inside: [ 'sanctioned', 'social', 'ai', 'youtube' ], block: [ 'social', 'youtube' ],
+	geoblock: [ 'sanctioned', 'ai' ], google_ai: [ 'ai' ], google_meet: [ 'google' ],
+	russia_outside: [], news: [], hdrezka: [], hodca: [ 'cloudflare', 'cloudfront', 'digitalocean' ],
+	hetzner: [], ovh: []
+};
+// a switch that is on unless the config says '0'
+function on_opt(u, name) { return ('' + (u.get('vpnpool', 'main', name) ?? '1')) != '0'; }
+// the files the config needs, without repeats
+function needed_lists(u) {
+	let seen = {};
+	if (on_opt(u, 'iran_direct')) for (let f in IRAN_LISTS) seen[f] = 1;
+	for (let o, files in BLOCK_LISTS) if (on_opt(u, o)) for (let f in files) seen[f] = 1;
+	let c = u.get('vpnpool', 'routing', 'community') ?? [];
+	for (let k in ((type(c) == 'array') ? c : split(c, /[ \t]+/)))
+		for (let f in (VALID_COMMUNITY[k] ?? [])) seen[f] = 1;
+	return keys(seen);
+}
+function list_path(f) { return RULES_DIR + '/' + f + '.srs'; }
+// the state of the lists: how many the config needs, how many have arrived, their size
+function lists_state(u) {
+	let need = needed_lists(u), n = 0, bytes = 0;
+	for (let f in need) { let z = stat(list_path(f))?.size ?? 0; if (z > 0) { n++; bytes += z; } }
+	return { needed: length(need), present: n, kb: int((bytes + 1023) / 1024) };
+}
 
 // JSON file -> value, or `def` when missing / unparsable.
 function read_json(path, def) {
@@ -370,6 +433,7 @@ function sub_headers(u) {
 	return h;
 }
 
-export { DEFAULT_UAS, HWID_RE, DEV_RE, UA_RE, sub_device, sub_device_auto, sub_headers, sub_uas, sub_report, sub_why, sub_why_better, VALID_COMMUNITY, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
+export { DEFAULT_UAS, HWID_RE, DEV_RE, UA_RE, sub_device, sub_device_auto, sub_headers, sub_uas, sub_report, sub_why, sub_why_better, VALID_COMMUNITY, OLD_COMMUNITY,
+	IRAN_LISTS, IRAN_SUFFIXES, BLOCK_LISTS, on_opt, needed_lists, list_path, lists_state, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list,
 	CONF_DIR, RUN_DIR, FAV_MAP, SUBS_META, SCHEMA, is_id, subs_of, sub_name_for, fav_read, fav_write, live_nodes, node_lookup, link_of,
 	SB_STOCK, SB_AWG, ENGINE_CAP, sb_version_mm, engine_cap, engine_select };

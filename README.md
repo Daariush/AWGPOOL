@@ -9,9 +9,14 @@
   Like v2RayTun or Happ — but on your router.
 </p>
 
+> **This fork is for networks in Iran.** It is [roman-png/VPNpool](https://github.com/roman-png/VPNpool) with the
+> routing rebuilt on [Chocolate4U/Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules): Iranian
+> sites and addresses open directly, ads, malware, phishing and cryptominers are blocked, everything
+> else goes through the VPN. See [Routing in Iran](#-routing-in-iran).
+
 <p align="center">
-  <a href="https://github.com/roman-png/VPNpool/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/roman-png/VPNpool?label=release&style=flat-square&color=ff7b54"></a>
-  <a href="https://github.com/roman-png/VPNpool/actions/workflows/build.yml"><img alt="Build .ipk + .apk" src="https://img.shields.io/github/actions/workflow/status/roman-png/VPNpool/build.yml?label=build&style=flat-square"></a>
+  <a href="https://github.com/Daariush/AWGPOOL/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Daariush/AWGPOOL?label=release&style=flat-square&color=ff7b54"></a>
+  <a href="https://github.com/Daariush/AWGPOOL/actions/workflows/build.yml"><img alt="Build .ipk + .apk" src="https://img.shields.io/github/actions/workflow/status/Daariush/AWGPOOL/build.yml?label=build&style=flat-square"></a>
   <img alt="OpenWrt 23.05 / 24.10 / 25.12 (opkg + apk)" src="https://img.shields.io/badge/OpenWrt-23.05%20%7C%2024.10%20%7C%2025.12-ffb347?style=flat-square&logo=openwrt&logoColor=white">
   <img alt="Engine: sing-box" src="https://img.shields.io/badge/engine-sing--box-c2456b?style=flat-square">
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-lightgrey?style=flat-square"></a>
@@ -37,7 +42,7 @@ the services *you* need, and switches to a working one by itself. AmneziaWG node
 same pool. Managed from LuCI, a Telegram bot or plain `uci`.
 
 ```sh
-sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)
+sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)
 ```
 
 <sub>One command for every OpenWrt: `.apk` on 25.12+, `.ipk` on 23.05 / 24.10 — the installer picks the format itself. More options in [Install](#-install).</sub>
@@ -58,7 +63,7 @@ sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.
 <td valign="top">📡 <b>Subscriptions</b><br>Auto-update, several subscriptions in one pool, multi-client User-Agent probing</td>
 </tr>
 <tr>
-<td valign="top">🧭 <b>Routing</b><br>Only selected sites or everything-except, 24 community lists, per-device rules</td>
+<td valign="top">🧭 <b>Routing</b><br>Iranian sites direct, ads and malware blocked, the rest through the VPN; ready-made lists, per-device rules</td>
 <td valign="top">🛡️ <b>Leak protection</b><br>IPv6 guard, kill-switch, DNS-leak guard, TLS-fragment anti-DPI</td>
 </tr>
 <tr>
@@ -117,12 +122,12 @@ Our packages are architecture-independent; sing-box and kmods come from your rou
 
 | Variant | Command |
 |---|---|
-| **Standard** | `sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
-| **+ AmneziaWG** | `VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
-| **16 MB flash** | `VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
+| **Standard** | `sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
+| **+ AmneziaWG** | `VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
+| **16 MB flash** | `VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
 
 The same command **updates** an existing install; `/etc/config/vpnpool` is kept. If your
-`wget` can't do `<(...)`: `wget -O /tmp/i.sh https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh && sh /tmp/i.sh`.
+`wget` can't do `<(...)`: `wget -O /tmp/i.sh https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh && sh /tmp/i.sh`.
 
 <details>
 <summary><b>Installer options</b></summary>
@@ -134,7 +139,7 @@ The same command **updates** an existing install; `/etc/config/vpnpool` is kept.
 | `VPNPOOL_VERSION=v2.0.0` | A specific release instead of `latest` (`.apk` from v1.5.0 on) |
 | `VPNPOOL_PKG_DIR=/tmp/vpnpool` | Install package files you already copied there — no GitHub download |
 
-Downloads are retried 4× and fall back to the [GitHub Pages mirror](https://roman-png.github.io/VPNpool).
+Downloads are retried 4×.
 podkop keeps using the stock `/usr/bin/sing-box`: the AmneziaWG engine is a separate file.
 
 </details>
@@ -142,7 +147,7 @@ podkop keeps using the stock `/usr/bin/sing-box`: the AmneziaWG engine is a sepa
 <details>
 <summary><b>Manual install from Releases</b></summary>
 
-Each [release](https://github.com/roman-png/VPNpool/releases/latest) carries both formats:
+Each [release](https://github.com/Daariush/AWGPOOL/releases/latest) carries both formats:
 
 ```sh
 # OpenWrt 25.12+ (apk)
@@ -156,32 +161,15 @@ opkg update && opkg install ./vpnpool_*_all.ipk ./luci-app-vpnpool_*_all.ipk ./l
 
 </details>
 
-<details>
-<summary><b>Signed package feed</b> — upgrades together with the system</summary>
-
-```sh
-# OpenWrt 25.12+ (apk)
-wget -O /etc/apk/keys/vpnpool-apk.pem https://roman-png.github.io/VPNpool/apk/vpnpool-apk.pem
-echo "https://roman-png.github.io/VPNpool/apk/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
-apk update && apk add luci-app-vpnpool
-
-# OpenWrt 23.05 / 24.10 (opkg, usign key 807479500e0ce219)
-wget -O /etc/opkg/keys/807479500e0ce219 https://roman-png.github.io/VPNpool/vpnpool-feed.pub
-echo "src/gz vpnpool https://roman-png.github.io/VPNpool" >> /etc/opkg/customfeeds.conf
-opkg update && opkg install luci-app-vpnpool
-```
-
-Signature checking stays on. A package installed from a *file* is pinned to it, so
-`apk upgrade` / `opkg upgrade` won't update it — re-run the installer, or use this feed.
-
-</details>
+This fork has no package feed. Don't add the feed of the original project: `apk upgrade` / `opkg
+upgrade` would replace this version with the one made for Russian networks.
 
 <details>
 <summary><b>Build from source (OpenWrt SDK)</b></summary>
 
 ```sh
 # inside an OpenWrt SDK: 25.12 -> .apk, 24.10 -> .ipk (same Makefiles)
-git clone https://github.com/roman-png/VPNpool package/vpnpool-src
+git clone https://github.com/Daariush/AWGPOOL package/vpnpool-src
 ./scripts/feeds update -a && ./scripts/feeds install -a
 make package/vpnpool/compile package/luci-app-vpnpool/compile V=s
 ```
@@ -196,7 +184,7 @@ CI builds both formats for aarch64_cortex-a53, x86_64 and mipsel_24kc and attach
 
 1. **Nodes** → **+ Add** → paste your subscription URL → **Check** → **Add**.
 2. **Settings → Node check** → list the services that must work (default `www.youtube.com`).
-3. **Routing** → choose the mode and the lists / domains to proxy.
+3. **Routing** → the defaults suit Iran: everything through the VPN except Iranian sites. Change the mode, the lists and the blocking here.
 4. **Overview** → **Turn ON**. The **Nodes** tab shows which node is in use.
 5. **Diagnostics** → **Test exit via VPN** to see your exit IP and country.
 
@@ -249,8 +237,9 @@ uci set vpnpool.main.enabled='1'; uci commit vpnpool
   never break the build of the other nodes
 
 **Routing**
-- Proxy **only** selected lists/domains, or **everything except** them
-- 24 auto-updating community lists ([itdoginfo/allow-domains](https://github.com/itdoginfo/allow-domains)) + your domains
+- Iranian sites and addresses go directly; ads, malware, phishing and cryptominers are refused — each can be switched off
+- The rest: **everything** through the VPN (default), or **only** selected lists/domains
+- 24 ready-made lists ([Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules)), refreshed daily, + your domains
 - Per-device rules picked from DHCP names, matched by MAC
 - Adaptive routing: finds sites blocked for direct access and routes them itself
 - Anti-DPI: TLS ClientHello fragmentation, off / on / aggressive
@@ -263,6 +252,32 @@ uci set vpnpool.main.enabled='1'; uci commit vpnpool
 - Overview with the state in words, the exit IP and country, alerts that link to the fix
 - Diagnostics tab (checks, log with a filter and download, technical parameters, engine version),
   backup / restore (also of 1.x backups), Russian / English by the LuCI language setting
+
+---
+
+## 🧭 Routing in Iran
+
+A connection is checked in this order; the first match decides:
+
+| | What | Goes |
+|---|---|---|
+| 1 | Your own sites | directly (`exclude` mode) or through the VPN (`selective`) |
+| 2 | Ads, malware, phishing, cryptominers | refused |
+| 3 | Iranian sites and addresses (`.ir`, `geosite-ir`, `geoip-ir`) | directly |
+| 4 | Ready-made lists you ticked | directly (`exclude`) or through the VPN (`selective`) |
+| 5 | Everything else | through the VPN (`exclude`) or directly (`selective`) |
+
+The lists are ~1.4 MB. The router downloads them itself, checks them, refreshes them daily and keeps a copy in
+flash if there is room, so a reboot without internet or a blocked GitHub doesn't stop the VPN. Until they arrive
+only `.ir` addresses go directly.
+
+An upgraded configuration is converted: the Russian lists are replaced by the closest ones here (the untouched
+starter set becomes the new default).
+
+**What it doesn't do**
+- Only web traffic of the LAN (ports 80 and 443) is routed and blocked. A miner or malware on another port isn't seen.
+- It doesn't change the router's DNS. Providers in Iran answer with false addresses for blocked sites, and then the
+  site doesn't open even with the VPN on. Give the router an encrypted DNS (for example the `https-dns-proxy` package).
 
 ---
 
@@ -337,7 +352,8 @@ LuCI (5 tabs) ── ubus/rpcd ── vpnpoold (ucode + shell, procd)
              + :1606 (checks of one node at a time)
    outbound: urltest "auto" (ping + failover) + selector + nodes + direct
    endpoints[]: AmneziaWG / WireGuard peers (sing-box >= 1.13)
-   route   : sniff SNI → community SRS / domains → proxy (or direct in exclude mode)
+   route   : sniff SNI → your domains → blocked lists: refused → Iran: direct
+             → ready-made lists → the rest: proxy (direct in selective mode)
                                   ▲
    nftables (table inet vpnpool): mark LAN 80/443 → fwmark 0x400000 → table 142 →
    tproxy; yields to podkop; IPv6 fail-closed; per-client include/exclude
@@ -356,7 +372,9 @@ Everything lives in `/etc/config/vpnpool`, section `config vpnpool 'main'`.
 | Option | Default | Meaning |
 |---|---|---|
 | `enabled` | `0` | Start the daemon (the LuCI on/off switch) |
-| `mode` | `selective` | `selective` = proxy only the lists; `exclude` = everything except them |
+| `mode` | `exclude` | `exclude` = everything through the VPN except the lists; `selective` = only the lists |
+| `iran_direct` | `1` | Iranian sites and addresses go directly, in either mode |
+| `block_ads` / `block_malware` / `block_phishing` / `block_cryptominers` | `1` each | Refuse these addresses, in either mode |
 | `subscription_interval` | `6h` | Auto-refresh period |
 | `sub_hwid` / `hwid` | `1` / made once | Send the device ID (`x-hwid` and the headers below) with subscription downloads; the ID itself |
 | `sub_os` / `sub_os_ver` / `sub_model` | empty | `x-device-os` / `x-ver-os` / `x-device-model` typed by hand; empty = `OpenWrt`, the release, the board name |
@@ -408,7 +426,7 @@ A 1.x configuration is moved to this layout at install (a copy of the old one go
 | Data quota, favourites, speed / unlock tests | ✅ | — | — | — |
 | Two-way Telegram bot | ✅ | — | — | — |
 | Adaptive routing, anti-DPI | ✅ | — | — | — |
-| Community SRS lists | ✅ 24 | ✅ | own | own |
+| Ready-made lists | ✅ 24 + Iran + blocking | ✅ | own | own |
 | Per-device routing | ✅ DHCP name / MAC | — | ✅ | partial |
 | Coexists with podkop | ✅ | n/a | — | — |
 
@@ -437,10 +455,12 @@ A 1.x configuration is moved to this layout at install (a copy of the old one go
 | Node "waits for xray (needed for XHTTP)" | Install `xray-core` (see [XHTTP nodes](#%EF%B8%8F-xhttp-nodes-xray-sidecar)) |
 | AmneziaWG node "waits for the engine" | The AmneziaWG engine isn't installed — run the installer with `VPNPOOL_AWG=1` (Diagnostics shows the engine) |
 | `sing-box: Bus error` after reboot (16 MB) | Two boot hooks raced — keep exactly one |
-| Community lists don't download | They come from GitHub Releases — route GitHub through the proxy first |
+| Iranian sites or ads aren't recognised yet | The lists are still being downloaded: *Diagnostics → Site lists on the router*. They are fetched through the VPN, then directly, then from the jsDelivr mirror, every 5 minutes until they arrive |
+| A site you need stopped opening | A blocking list names it — add it to your sites (that skips the blocking), or switch that list off |
+| A blocked site doesn't open though the VPN works | Often the provider's DNS answers with a false address — see [Routing in Iran](#-routing-in-iran) |
 | Bot answers every other message | Two pollers running — stop any manual `tgbot.sh` |
 | `no .apk assets in release` | That release predates apk — `.apk` exist from v1.5.0 |
-| `UNTRUSTED signature` on `apk add ./file.apk` | Add `--allow-untrusted` or use the signed feed |
+| `UNTRUSTED signature` on `apk add ./file.apk` | Add `--allow-untrusted` |
 
 ```sh
 logread -e vpnpool                       # log

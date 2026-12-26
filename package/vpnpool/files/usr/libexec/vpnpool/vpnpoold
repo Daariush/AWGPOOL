@@ -652,6 +652,7 @@ do_reload() {
 		start_guard     # a config that dies at start: drop the node / go back (ROADMAP 4.8)
 	fi
 	RE_ROUNDS=8 routing_eval reapply
+	RULES_LAST=0   # a list just turned on is fetched at the next tick
 	log "reload complete"
 }
 
@@ -785,6 +786,18 @@ exit_info_check() {   # $1 = the active node (tag) $2 = now (seconds)
 	setsid "$LIBEXEC/exitip.sh" "$1" >/dev/null 2>&1 &
 }
 
+# ---- the site / address lists (rules.sh) ----
+# In the background: a run downloads what is missing or a day old and exits at once when nothing
+# is due; when a list arrives for the first time it signals USR1 and the config is built with it.
+# RULES_LAST=0 (start, every reload: the user may have turned a list on) = at the next tick.
+RULES_LAST=0
+RULES_EVERY=300
+rules_check() {   # $1 = now (seconds)
+	[ $(( $1 - RULES_LAST )) -ge "$RULES_EVERY" ] || return 0
+	RULES_LAST=$1
+	setsid "$LIBEXEC/rules.sh" update >/dev/null 2>&1 &
+}
+
 [ "${VPNPOOLD_NO_MAIN:-0}" = 1 ] && return 0 2>/dev/null
 
 # ======================= main =======================
@@ -885,6 +898,9 @@ while : ; do
 		ADAPT_LAST=$NOWS
 		setsid sh -c "$LIBEXEC/adaptive.sh" >/dev/null 2>&1 &
 	fi
+
+	# the site / address lists: what is missing or old
+	rules_check "$NOWS"
 
 	# dead-node auto-filter: demote nodes that e2e-probe as carrying no traffic
 	node_quality_check

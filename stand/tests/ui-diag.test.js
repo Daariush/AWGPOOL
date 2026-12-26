@@ -49,7 +49,7 @@ function diagFixture(over) {
 		service: { enabled: true, running: true, routing: false, autostart: true, singbox_pid: '4321', clash_api_ok: true },
 		coexist: { podkop_running: true, podkop_table: true, zapret_table: false },
 		network: { wan_iface: 'wan', gateway: '10.0.0.1', internet: true, direct_ip: '198.51.100.7', direct_country: 'RU' },
-		rulesets: { communities: 2, cache_present: true, cache_kb: 300 },
+		rulesets: { needed: 8, present: 8, kb: 1417 },
 		resources: { fwmark: '0x400000', route_table: '142', tproxy_port: '1603', clash_api: '127.0.0.1:9091', singbox_version: '1.12.25' },
 		params: { tproxy_port: '1603', test_port: '1605', node_test_port: '1606', fwmark: '0x400000', route_table: '142', route_priority: '106',
 			clash_api: '127.0.0.1:9091', lan_if: 'br-lan', lan_if_auto: true, coexist: 'auto', dns_strategy: 'prefer_ipv4',
@@ -164,7 +164,7 @@ test('engine: AmneziaWG yes/no and how to install or update, in every case', asy
 	const cmd = root => root.querySelectorAll('.vp-diag-cmd').map(c => c.textContent);
 	let root = await open(t, diagFixture());
 	ok(how(root).includes('install the engine with AmneziaWG'), 'not installed: says to install: ' + how(root));
-	eq(cmd(root), [ 'VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)' ], 'the install command');
+	eq(cmd(root), [ 'VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)' ], 'the install command');
 	ok(how(root).includes('System → Software'), 'the standard engine: where it is updated');
 	const t2 = setup(t.viewSrc, COMMON_SRC);
 	root = await open(t2, diagFixture(d => { Object.assign(d.engine.awg_engine, { installed: true, version: '1.14.3-awg.0', awg: true, awg31: true, ram: true });

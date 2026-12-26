@@ -53,7 +53,7 @@
 import { readfile, writefile, stdin, popen, unlink, mkdir, stat, lsdir, rename, chmod, access } from 'fs';
 import { cursor } from 'uci';
 import { rand } from 'math';
-import { VALID_COMMUNITY, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list, engine_select,
+import { VALID_COMMUNITY, OLD_COMMUNITY, uniq, read_json, write_atomic, mask_url, mask_token, str_key, as_list, engine_select,
 	SCHEMA as DATA_SCHEMA, is_id, subs_of, sub_name_for, fav_read, fav_write, live_nodes, node_lookup, link_of,
 	HWID_RE, DEV_RE, UA_RE, sub_headers, sub_uas, sub_report, sub_why, sub_why_better } from './common.uc';
 
@@ -288,6 +288,11 @@ const SCHEMA = {
 	sched_refresh:         { s: 'main', c: chk_time, a: 'sched' },
 	domains:               { s: 'routing', o: 'domain', list: L_DOMAIN, a: 'USR1' },
 	auto_domains:          { s: 'routing', o: 'auto_domain', list: L_DOMAIN, a: 'USR1' },
+	iran_direct:           { s: 'main', c: chk_bool, a: 'USR1' },
+	block_ads:             { s: 'main', c: chk_bool, a: 'USR1' },
+	block_malware:         { s: 'main', c: chk_bool, a: 'USR1' },
+	block_phishing:        { s: 'main', c: chk_bool, a: 'USR1' },
+	block_cryptominers:    { s: 'main', c: chk_bool, a: 'USR1' },
 	communities:           { s: 'routing', o: 'community', list: L_COMM, a: 'USR1' },
 	clients:               { s: 'main', o: 'client', list: L_IPV4, a: 'USR1' },
 	client_devices:        { s: 'main', o: 'client_dev', list: L_MAC, a: 'USR1' },
@@ -1166,6 +1171,8 @@ function check_config(dir, savedir) {
 		// may name a node that is not in this router's pool: an id is checked by its form only
 		let item = d.list, chk = d.c;
 		if (f == 'auto_members' || f == 'auto_excludes') item = v2 ? ((x) => is_id(x) ? [ x, null ] : [ null, 'bad_tag' ]) : L_TAG;
+		// an old backup may name lists this version no longer has: migrate.sh replaces them
+		if (f == 'communities') item = (x) => OLD_COMMUNITY[x] ? [ x, null ] : L_COMM(x);
 		if (f == 'preferred_node') chk = v2 ? ((x) => is_id(x) ? [ x, null ] : [ null, 'bad_tag' ]) : chk_tag;
 		if (d.list) {
 			let r = chk_list(d.o ?? f, as_list(v, (f != 'auto_members' && f != 'auto_excludes') || v2), item);

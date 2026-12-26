@@ -57,7 +57,17 @@ awg_ids() {
 	rm -f "$lk"
 }
 
-if [ "$(uci -q get vpnpool.main.schema)" = 2 ]; then rm -f "$FAILF"; awg_ids; exit 0; fi
+# The ready-made lists of the versions made for Russian networks -> the Iranian ones (iranlists.uc).
+# Runs whenever the config still names an old list (an upgrade, an old backup put back).
+iran_lists() {
+	local r
+	[ -n "$(uci -q get vpnpool.routing.community)" ] || return 0
+	r=$(ucode /usr/libexec/vpnpool/iranlists.uc 2>>"$LOGF")
+	[ -z "$r" ] || journal "ready-made lists: $r"
+	return 0
+}
+
+if [ "$(uci -q get vpnpool.main.schema)" = 2 ]; then rm -f "$FAILF"; awg_ids; iran_lists; exit 0; fi
 [ "$(uci -q get vpnpool.main)" = vpnpool ] || exit 0   # no vpnpool config at all: nothing to migrate
 
 # single flight (init.d and the package scripts may meet): wait for the other run (up to 60 s)
@@ -72,7 +82,7 @@ while ! ( set -C; echo $$ > "$LOCK" ) 2>/dev/null; do
 	sleep 1
 done
 trap 'rm -f "$LOCK"' EXIT INT TERM
-if [ "$(uci -q get vpnpool.main.schema)" = 2 ]; then rm -f "$FAILF"; rm -f "$LOCK"; trap - EXIT INT TERM; awg_ids; exit 0; fi   # the other run did it
+if [ "$(uci -q get vpnpool.main.schema)" = 2 ]; then rm -f "$FAILF"; rm -f "$LOCK"; trap - EXIT INT TERM; awg_ids; iran_lists; exit 0; fi   # the other run did it
 
 journal "start: 1.x configuration -> 2.0"
 mkdir -p "$BKDIR" 2>/dev/null; chmod 700 "$BKDIR" 2>/dev/null
@@ -113,4 +123,5 @@ fi
 rm -f "$BKDIR/.in-progress" "$FAILF"
 journal "done: $(printf '%s' "$REP" | jq -c '.moved' 2>/dev/null); not matched: $(printf '%s' "$REP" | jq -r '.unmatched | length' 2>/dev/null) (listed in migration.json)"
 awg_ids
+iran_lists
 exit 0

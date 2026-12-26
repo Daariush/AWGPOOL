@@ -20,7 +20,7 @@ mig_setup() {   # a 1.4.1 router: config + /etc/vpnpool + the RAM node list of t
 skey() { printf '%s' "$1" | md5sum | cut -c1-12; }
 # everything of the config the migration must NOT touch: uci show minus the stores it moves (and
 # minus what it adds) — the routing, ports, Telegram, schedule, clients, kill-switch ...
-kept_cfg() { uci -q show vpnpool | grep -v -e '^vpnpool\.main\.\(subscription_url\|extra_sub\|source\|imported_node\|saved_node\|active_saved\|excluded_node\|selected_node\|subscription_ua\|singbox_config\|preferred_node\|auto_member\|keep_auto\|hidden\|manual_node\|schema\|probe_ua\|awg_id_v\)=' -e '^vpnpool\.sub_'; }
+kept_cfg() { uci -q show vpnpool | grep -v -e '^vpnpool\.main\.\(subscription_url\|extra_sub\|source\|imported_node\|saved_node\|active_saved\|excluded_node\|selected_node\|subscription_ua\|singbox_config\|preferred_node\|auto_member\|keep_auto\|hidden\|manual_node\|schema\|probe_ua\|awg_id_v\)=' -e '^vpnpool\.sub_' -e '^vpnpool\.routing\.community='; }
 # id of a link / of a .conf, by the 2.0 parser (what every store must hold after the migration)
 lid() { printf '%s\n' "$1" > "$FXT/one.links"; ucode /usr/libexec/vpnpool/parser.uc --with-id "$FXT/one.links" 2>/dev/null | jq -r '.[0].id // ""'; }
 cid() { ucode /usr/libexec/vpnpool/parser.uc --with-id "$1" 2>/dev/null | jq -r '.[0].id // ""'; }
@@ -100,6 +100,10 @@ kept_cfg > "$FXT/kept.after"
 begin "migrate/everything-else-byte-for-byte"
 expect_true "control: the routing / ports / Telegram / schedule / clients are in it" sh -c 'grep -q "client_dev=" "$1" && grep -q "telegram_token=" "$1" && grep -q "sched_off=" "$1" && grep -q "auto_domain=" "$1" && grep -q "killswitch=.1" "$1" && [ $(wc -l < "$1") -ge 45 ]' _ "$FXT/kept.before"
 expect_true "the same after the migration" cmp -s "$FXT/kept.before" "$FXT/kept.after"
+end
+begin "migrate/russian-lists-become-the-iranian-ones"
+expect_eq "russia_inside gives way, telegram and the mode stay (there is a site of one's own)" \
+	"$(uci -q get vpnpool.main.mode)/$(uci -q get vpnpool.routing.community)" 'selective/telegram sanctioned social ai youtube'
 end
 begin "migrate/excluded-becomes-hidden"
 expect_eq "hidden = the excluded node's id" "$(uci -q get vpnpool.main.hidden)" "$ID_BAD"

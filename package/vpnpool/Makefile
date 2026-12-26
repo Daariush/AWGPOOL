@@ -3,7 +3,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=vpnpool
-PKG_VERSION:=2.3.1
+PKG_VERSION:=2.4.0
 PKG_RELEASE:=1
 PKG_MAINTAINER:=roman-png
 PKG_LICENSE:=GPL-3.0-only
@@ -70,6 +70,7 @@ define Package/vpnpool/prerm
 [ -n "$${IPKG_INSTROOT}" ] || {
 	/etc/init.d/vpnpool stop >/dev/null 2>&1
 	/etc/init.d/vpnpool disable >/dev/null 2>&1
+	rm -rf /usr/share/vpnpool/rules
 }
 exit 0
 endef

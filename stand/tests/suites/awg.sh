@@ -6,7 +6,7 @@
 #   the vpn:// -> awgdecode --json -> parser -> generator -> sing-box-awg chain, field by field;
 #   the start guard (vpnpoold) with the real sing-box: a node that dies at start, rollback, limit;
 #   rpcd/api: analyze / add / import_nodes / delete by id for AWG.
-# Offline stand: rule-sets come from a local uhttpd (VPNPOOL_SRS_BASE), and a dummy default route
+# Offline stand: the rule-sets are files made here (srs_on), and a dummy default route
 # lets an AWG endpoint bind its UDP socket ("no route to internet" otherwise).
 
 ASSET=/engine-assets/vpnpool-engine_1.14.3-awg.1_x86_64
@@ -35,15 +35,11 @@ route_on() {
 	return 0
 }
 route_off() { ip link del vpawg0 2>/dev/null; echo "      (fake default route OFF)"; return 0; }
-SRS_PORT=18080
-srs_on() {   # local rule-set server: SRS compiled by the STOCK binary (readable by 1.12 and 1.14)
-	mkdir -p "$AW/srs"
-	echo '{"version":1,"rules":[{"domain_suffix":["example.com"]}]}' > "$AW/srs/src.json"
-	for c in telegram russia_inside youtube; do "$STOCK" rule-set compile -o "$AW/srs/$c.srs" "$AW/srs/src.json" 2>/dev/null; done
-	pgrep -f "uhttpd -p 127.0.0.1:$SRS_PORT" >/dev/null 2>&1 || uhttpd -p "127.0.0.1:$SRS_PORT" -h "$AW/srs"
-	VPNPOOL_SRS_BASE="http://127.0.0.1:$SRS_PORT"; export VPNPOOL_SRS_BASE
+srs_on() {   # the default lists as files on the router, compiled by the STOCK binary (readable by both)
+	mkdir -p /tmp/vpnpool/rules
+	echo '{"version":1,"rules":[{"domain_suffix":["example.com"]}]}' > "$AW/srs.json"
+	for c in $(ucode $LX/model.uc lists) geosite-youtube; do "$STOCK" rule-set compile -o "/tmp/vpnpool/rules/$c.srs" "$AW/srs.json" 2>/dev/null; done
 }
-srs_off() { for p in $(pgrep -f "uhttpd -p 127.0.0.1:$SRS_PORT"); do kill "$p"; done; unset VPNPOOL_SRS_BASE; }
 build() {   # the REAL build.sh, bounded -> BRC
 	mock_on
 	run_with_timeout 120 sh $LX/build.sh > "$AW/build.out" 2>&1; BRC=$?
@@ -63,7 +59,6 @@ run_for() {
 }
 
 # jq here has no regex (OpenWrt builds it without oniguruma): no test() / gsub() in the checks
-srs_on   # every config below carries the default rule-sets: a local server for the whole suite
 begin "awg/real-engine-asset-mounted"
 expect_true "real asset at $ASSET (set ENGINE_ASSET_DIR for run-in-docker.sh)" [ -f "$ASSET" ]
 expect_true "stock sing-box present" [ -x "$STOCK" ]
@@ -273,51 +268,42 @@ route_off; engine_off; rm -f /etc/vpnpool/awg/*.conf
 # ======================= generator per engine version: check + RUN =======================
 reset_state
 uci add_list vpnpool.routing.community=youtube; uci commit vpnpool
+srs_on
 printf '%s\n' "$VLESS" > "$AW/l.txt"
 ucode $PARSER --with-id "$AW/l.txt" "$AFX/awg3.conf" > "$AW/n_awg.json" 2>/dev/null
 ucode $PARSER --with-id "$AW/l.txt" > "$AW/n_plain.json" 2>/dev/null
 route_on; engine_on
-VPNPOOL_SB_VERSION=1.12.25 ucode $LX/generator.uc "$AW/n_plain.json" > "$AW/g112.json"
-VPNPOOL_SB_VERSION=1.14.3-awg.1 ucode $LX/generator.uc "$AW/n_awg.json" > "$AW/g114.json"
-begin "awg/generator-1.12-form"
-expect_jq "download_detour on every rule-set, no http client" "$(cat "$AW/g112.json")" \
-	'(.route.rule_set|length)>=1 and all(.route.rule_set[]; .download_detour=="direct") and (has("http_clients")|not) and (.route|has("default_http_client")|not)'
-expect_true "stock check" "$STOCK" check -c "$AW/g112.json"
+ucode $LX/generator.uc "$AW/n_plain.json" > "$AW/gplain.json"
+ucode $LX/generator.uc "$AW/n_awg.json" > "$AW/gawg.json"
+begin "awg/generator-one-form-for-both-engines"
+expect_jq "local rule-sets only: nothing to download at start" "$(cat "$AW/gplain.json")" \
+	'(.route.rule_set|length)>=8 and all(.route.rule_set[]; .type=="local") and (has("http_clients")|not)'
+expect_true "stock check" "$STOCK" check -c "$AW/gplain.json"
+expect_true "engine check" "$AWGBIN" check -c "$AW/gawg.json"
 end
-run_for "$STOCK" "$AW/g112.json" 5
-begin "awg/generator-1.12-runs-on-stock"
-expect_eq "alive after 5 s" "$RUN_ALIVE" 1
-expect_eq "clash API answers (start completed: rule-sets downloaded)" "$RUN_CLASH" 200
-expect_eq "no FATAL" "$(gcount FATAL "$RUN_LOG")" 0
-expect_eq "no deprecation warning" "$(gcount -i deprecated "$RUN_LOG")" 0
-end
-begin "awg/generator-1.14-form"
-expect_jq "http client without detour + route default, no download_detour" "$(cat "$AW/g114.json")" \
-	'.http_clients==[{tag:"vpnpool-direct"}] and .route.default_http_client=="vpnpool-direct" and all(.route.rule_set[]; has("download_detour")|not)'
-expect_true "engine check" "$AWGBIN" check -c "$AW/g114.json"
-end
-run_for "$AWGBIN" "$AW/g114.json" 5
-begin "awg/generator-1.14-runs-on-engine"
+run_for "$STOCK" "$AW/gplain.json" 5
+begin "awg/generator-runs-on-stock-1.12"
 expect_eq "alive after 5 s" "$RUN_ALIVE" 1
 expect_eq "clash API answers (start completed)" "$RUN_CLASH" 200
 expect_eq "no FATAL" "$(gcount FATAL "$RUN_LOG")" 0
 expect_eq "no deprecation warning" "$(gcount -i deprecated "$RUN_LOG")" 0
 end
-# control: the run check CAN say no — the 1.14 client with detour "direct" passes check and dies
-# (built here from the 1.12 form, independent of the generator's own choice)
-jq '.http_clients=[{tag:"vpnpool-direct",detour:"direct"}] | .route.default_http_client="vpnpool-direct"
-	| .route.rule_set |= map(del(.download_detour))' "$AW/g112.json" > "$AW/g114det.json"
-run_for "$AWGBIN" "$AW/g114det.json" 4
-begin "awg/generator-run-check-says-no"
-expect_true "control config passes check" "$AWGBIN" check -c "$AW/g114det.json"
-expect_eq "but it does not run" "$RUN_ALIVE" 0
-expect_true "FATAL: detour to an empty direct" grep -q 'FATAL.*empty direct' "$RUN_LOG"
+run_for "$AWGBIN" "$AW/gawg.json" 5
+begin "awg/generator-runs-on-engine-1.14"
+expect_eq "alive after 5 s" "$RUN_ALIVE" 1
+expect_eq "clash API answers (start completed)" "$RUN_CLASH" 200
+expect_eq "no FATAL" "$(gcount FATAL "$RUN_LOG")" 0
+expect_eq "no deprecation warning" "$(gcount -i deprecated "$RUN_LOG")" 0
 end
-# and the stock 1.12 refuses the 1.14 form: the version gate is needed
-begin "awg/generator-1.14-form-refused-by-1.12"
-VPNPOOL_SB_VERSION=1.14.3-awg.1 ucode $LX/generator.uc "$AW/n_plain.json" > "$AW/g114p.json"
-expect_jq "control: no AWG endpoint in this config" "$(cat "$AW/g114p.json")" '(.endpoints // []) | length == 0'
-expect_true "stock check refuses the 1.14 form" sh -c '! "$1" check -c "$2" >/dev/null 2>&1' _ "$STOCK" "$AW/g114p.json"
+# control: the run check CAN say no - and why the lists are files: a remote rule-set that can't be
+# downloaded passes check and stops sing-box at start
+jq '.route.rule_set[0] = {type:"remote", tag:.route.rule_set[0].tag, format:"binary", url:"http://127.0.0.1:9/x.srs", download_detour:"direct"}' \
+	"$AW/gplain.json" > "$AW/gremote.json"
+run_for "$STOCK" "$AW/gremote.json" 8
+begin "awg/generator-run-check-says-no"
+expect_true "control config passes check" "$STOCK" check -c "$AW/gremote.json"
+expect_eq "but it does not run" "$RUN_ALIVE" 0
+expect_true "FATAL" grep -q FATAL "$RUN_LOG"
 end
 
 # ======================= vpn:// -> awgdecode -> parser -> generator -> engine, field by field ===========
@@ -717,4 +703,3 @@ expect_jq "no longer listed" "$(sh $LX/status.sh 2>/dev/null)" '.unreadable==[]'
 expect_eq "one USR1" "$(signals_seen USR1)" 1
 end
 engine_off; daemon_stop; route_off
-srs_off

@@ -43,4 +43,4 @@ config vpnpool 'main'
 
 config routing 'routing'
 	list community 'telegram'
-	list community 'russia_inside'
+	list community 'youtube'

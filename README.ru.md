@@ -9,9 +9,14 @@
   Как v2RayTun или Happ — только на роутере.
 </p>
 
+> **Этот форк — для сетей Ирана.** Это [roman-png/VPNpool](https://github.com/roman-png/VPNpool), маршруты которого
+> построены на [Chocolate4U/Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules): иранские сайты и
+> адреса открываются напрямую, реклама, вредоносные сайты, фишинг и криптомайнеры блокируются, остальное идёт
+> через VPN. Подробно — в [английском README](README.md#-routing-in-iran).
+
 <p align="center">
-  <a href="https://github.com/roman-png/VPNpool/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/roman-png/VPNpool?label=release&style=flat-square&color=ff7b54"></a>
-  <a href="https://github.com/roman-png/VPNpool/actions/workflows/build.yml"><img alt="Сборка .ipk + .apk" src="https://img.shields.io/github/actions/workflow/status/roman-png/VPNpool/build.yml?label=build&style=flat-square"></a>
+  <a href="https://github.com/Daariush/AWGPOOL/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/Daariush/AWGPOOL?label=release&style=flat-square&color=ff7b54"></a>
+  <a href="https://github.com/Daariush/AWGPOOL/actions/workflows/build.yml"><img alt="Сборка .ipk + .apk" src="https://img.shields.io/github/actions/workflow/status/Daariush/AWGPOOL/build.yml?label=build&style=flat-square"></a>
   <img alt="OpenWrt 23.05 / 24.10 / 25.12 (opkg + apk)" src="https://img.shields.io/badge/OpenWrt-23.05%20%7C%2024.10%20%7C%2025.12-ffb347?style=flat-square&logo=openwrt&logoColor=white">
   <img alt="Движок: sing-box" src="https://img.shields.io/badge/engine-sing--box-c2456b?style=flat-square">
   <a href="LICENSE"><img alt="Лицензия: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-lightgrey?style=flat-square"></a>
@@ -37,7 +42,7 @@ vpnpool держит всю вашу подписку VLESS / Reality как п�
 же пуле. Управление — из LuCI, Telegram-бота или обычным `uci`.
 
 ```sh
-sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)
+sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)
 ```
 
 <sub>Одна команда для любой OpenWrt: `.apk` на 25.12+, `.ipk` на 23.05 / 24.10 — формат установщик выбирает сам. Другие варианты — в разделе [Установка](#-установка).</sub>
@@ -58,7 +63,7 @@ sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.
 <td valign="top">📡 <b>Подписки</b><br>Автообновление, несколько подписок в одном пуле, перебор User-Agent клиентов</td>
 </tr>
 <tr>
-<td valign="top">🧭 <b>Маршрутизация</b><br>Только выбранные сайты или всё, кроме них; 24 готовых списка; правила по устройствам</td>
+<td valign="top">🧭 <b>Маршрутизация</b><br>Иранские сайты напрямую, реклама и вредоносные сайты блокируются, остальное через VPN; готовые списки; правила по устройствам</td>
 <td valign="top">🛡️ <b>Защита от утечек</b><br>IPv6-заслон, kill-switch, защита DNS, анти-DPI фрагментацией TLS</td>
 </tr>
 <tr>
@@ -117,12 +122,12 @@ sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.
 
 | Вариант | Команда |
 |---|---|
-| **Обычный** | `sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
-| **+ AmneziaWG** | `VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
-| **16 МБ флеш** | `VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh)` |
+| **Обычный** | `sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
+| **+ AmneziaWG** | `VPNPOOL_AWG=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
+| **16 МБ флеш** | `VPNPOOL_RAM_SINGBOX=1 sh <(wget -O - https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh)` |
 
 Та же команда **обновляет** установленный vpnpool; `/etc/config/vpnpool` сохраняется. Если
-`wget` не умеет `<(...)`: `wget -O /tmp/i.sh https://raw.githubusercontent.com/roman-png/VPNpool/main/install.sh && sh /tmp/i.sh`.
+`wget` не умеет `<(...)`: `wget -O /tmp/i.sh https://raw.githubusercontent.com/Daariush/AWGPOOL/main/install.sh && sh /tmp/i.sh`.
 
 <details>
 <summary><b>Параметры установщика</b></summary>
@@ -134,7 +139,7 @@ sh <(wget -O - https://raw.githubusercontent.com/roman-png/VPNpool/main/install.
 | `VPNPOOL_VERSION=v2.0.0` | Конкретный релиз вместо `latest` (`.apk` — начиная с v1.5.0) |
 | `VPNPOOL_PKG_DIR=/tmp/vpnpool` | Поставить файлы пакетов, уже скопированные в этот каталог, — без скачивания с GitHub |
 
-Загрузка повторяется до 4 раз и откатывается на [зеркало GitHub Pages](https://roman-png.github.io/VPNpool).
+Загрузка повторяется до 4 раз.
 podkop по-прежнему работает на стоковом `/usr/bin/sing-box`: движок AmneziaWG — отдельный файл.
 
 </details>
@@ -142,7 +147,7 @@ podkop по-прежнему работает на стоковом `/usr/bin/si
 <details>
 <summary><b>Ручная установка из Releases</b></summary>
 
-В каждом [релизе](https://github.com/roman-png/VPNpool/releases/latest) есть оба формата:
+В каждом [релизе](https://github.com/Daariush/AWGPOOL/releases/latest) есть оба формата:
 
 ```sh
 # OpenWrt 25.12+ (apk)
@@ -156,33 +161,15 @@ opkg update && opkg install ./vpnpool_*_all.ipk ./luci-app-vpnpool_*_all.ipk ./l
 
 </details>
 
-<details>
-<summary><b>Подписанный фид пакетов</b> — обновляется вместе с системой</summary>
-
-```sh
-# OpenWrt 25.12+ (apk)
-wget -O /etc/apk/keys/vpnpool-apk.pem https://roman-png.github.io/VPNpool/apk/vpnpool-apk.pem
-echo "https://roman-png.github.io/VPNpool/apk/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
-apk update && apk add luci-app-vpnpool
-
-# OpenWrt 23.05 / 24.10 (opkg, ключ usign 807479500e0ce219)
-wget -O /etc/opkg/keys/807479500e0ce219 https://roman-png.github.io/VPNpool/vpnpool-feed.pub
-echo "src/gz vpnpool https://roman-png.github.io/VPNpool" >> /etc/opkg/customfeeds.conf
-opkg update && opkg install luci-app-vpnpool
-```
-
-Проверка подписи остаётся включённой. Пакет, поставленный из *файла*, закреплён за ним,
-поэтому `apk upgrade` / `opkg upgrade` его не обновят — перезапустите установщик или
-подключите этот фид.
-
-</details>
+У этого форка нет фида пакетов. Не подключайте фид исходного проекта: `apk upgrade` / `opkg upgrade`
+заменят эту версию на версию для российских сетей.
 
 <details>
 <summary><b>Сборка из исходников (OpenWrt SDK)</b></summary>
 
 ```sh
 # внутри OpenWrt SDK: 25.12 -> .apk, 24.10 -> .ipk (Makefile'ы одни и те же)
-git clone https://github.com/roman-png/VPNpool package/vpnpool-src
+git clone https://github.com/Daariush/AWGPOOL package/vpnpool-src
 ./scripts/feeds update -a && ./scripts/feeds install -a
 make package/vpnpool/compile package/luci-app-vpnpool/compile V=s
 ```
@@ -197,7 +184,7 @@ CI собирает оба формата под aarch64_cortex-a53, x86_64 и m
 
 1. **Узлы** → **+ Добавить** → вставьте URL подписки → **Проверить** → **Добавить**.
 2. **Настройки → Проверка узлов** → перечислите сервисы, которые должны работать (по умолчанию `www.youtube.com`).
-3. **Маршрутизация** → выберите режим и списки / домены для прокси.
+3. **Маршрутизация** → по умолчанию через VPN идёт всё, кроме иранских сайтов. Здесь меняются режим, списки и блокировка.
 4. **Обзор** → **Включить**. На вкладке **Узлы** видно, какой узел используется.
 5. **Диагностика** → **Проверить выход через VPN** — покажет IP и страну выхода.
 
@@ -250,8 +237,9 @@ uci set vpnpool.main.enabled='1'; uci commit vpnpool
   остальных узлов они не ломают
 
 **Маршрутизация**
-- Через VPN **только** выбранные списки/домены — или **всё, кроме** них
-- 24 автообновляемых списков ([itdoginfo/allow-domains](https://github.com/itdoginfo/allow-domains)) + свои домены
+- Иранские сайты и адреса — напрямую; реклама, вредоносные сайты, фишинг и криптомайнеры блокируются; всё это отключается
+- Остальное: через VPN **всё** (по умолчанию) или **только** выбранные списки/домены
+- 24 готовых списка ([Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules)), обновляются раз в день, + свои домены
 - Правила по устройствам: выбор по имени из DHCP, привязка по MAC
 - Адаптивная маршрутизация: сама находит сайты, заблокированные напрямую, и пускает их через VPN
 - Анти-DPI: фрагментация TLS ClientHello, выкл / вкл / агрессивно
@@ -338,7 +326,8 @@ LuCI (5 вкладок) ── ubus/rpcd ── vpnpoold (ucode + shell, procd)
             + :1606 (проверка узлов по одному)
    выход  : urltest "auto" (пинг + failover) + селектор + узлы + direct
    endpoints[]: пиры AmneziaWG / WireGuard (sing-box >= 1.13)
-   правила: SNI → списки SRS / домены → proxy (или direct в режиме «всё, кроме»)
+   правила: SNI → свои домены → блокируемые списки: отказ → Иран: direct
+             → готовые списки → остальное: proxy (direct в режиме selective)
                                   ▲
    nftables (table inet vpnpool): метка LAN 80/443 → fwmark 0x400000 → таблица 142 →
    tproxy; уступает podkop; IPv6 закрыт; включение/исключение устройств
@@ -357,7 +346,9 @@ fake-IP и без перехвата dnsmasq.
 | Параметр | По умолчанию | Смысл |
 |---|---|---|
 | `enabled` | `0` | Запуск службы (переключатель в LuCI) |
-| `mode` | `selective` | `selective` — через VPN только списки; `exclude` — всё, кроме них |
+| `mode` | `exclude` | `exclude` — через VPN всё, кроме списков; `selective` — только списки |
+| `iran_direct` | `1` | Иранские сайты и адреса идут напрямую, в любом режиме |
+| `block_ads` / `block_malware` / `block_phishing` / `block_cryptominers` | по `1` | Блокировать эти адреса, в любом режиме |
 | `subscription_interval` | `6h` | Период автообновления |
 | `sub_hwid` / `hwid` | `1` / создаётся один раз | Отправлять идентификатор устройства (`x-hwid` и заголовки ниже) при загрузке подписок; сам идентификатор |
 | `sub_os` / `sub_os_ver` / `sub_model` | пусто | `x-device-os` / `x-ver-os` / `x-device-model` вручную; пусто — `OpenWrt`, версия прошивки, название платы |
@@ -409,7 +400,7 @@ fake-IP и без перехвата dnsmasq.
 | Трафик подписки, избранное, тесты скорости / доступа | ✅ | — | — | — |
 | Двусторонний Telegram-бот | ✅ | — | — | — |
 | Адаптивная маршрутизация, анти-DPI | ✅ | — | — | — |
-| Готовые списки SRS | ✅ 24 | ✅ | свои | свои |
+| Готовые списки | ✅ 24 + Иран + блокировка | ✅ | свои | свои |
 | Правила по устройствам | ✅ имя DHCP / MAC | — | ✅ | частично |
 | Соседство с podkop | ✅ | — | — | — |
 
@@ -438,10 +429,10 @@ fake-IP и без перехвата dnsmasq.
 | Узел «ждёт xray (нужен для XHTTP)» | Установите `xray-core` (см. [XHTTP-узлы](#%EF%B8%8F-xhttp-узлы-xray-рядом-с-sing-box)) |
 | AmneziaWG-узел «ждёт движок» | Движок AmneziaWG не установлен — запустите установщик с `VPNPOOL_AWG=1` (движок виден в «Диагностике») |
 | `sing-box: Bus error` после перезагрузки (16 МБ) | Два хука загрузки — оставьте один |
-| Не скачиваются списки доменов | Они берутся с GitHub Releases — сначала пустите GitHub через прокси |
+| Иранские сайты или реклама ещё не распознаются | Списки ещё загружаются: *Диагностика → Списки сайтов на роутере*. Их берут через VPN, напрямую и с зеркала jsDelivr, каждые 5 минут, пока не получится |
 | Бот отвечает через раз | Работают два поллера — остановите ручной `tgbot.sh` |
 | `no .apk assets in release` | Этот релиз старше поддержки apk — `.apk` есть с v1.5.0 |
-| `UNTRUSTED signature` при `apk add ./файл.apk` | Добавьте `--allow-untrusted` или подключите подписанный фид |
+| `UNTRUSTED signature` при `apk add ./файл.apk` | Добавьте `--allow-untrusted` |
 
 ```sh
 logread -e vpnpool                       # лог
