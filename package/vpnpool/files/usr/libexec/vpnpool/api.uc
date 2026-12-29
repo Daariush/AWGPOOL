@@ -250,6 +250,7 @@ const SCHEMA = {
 	ipv6:                  { s: 'main', c: E('block', 'off'), a: 'USR1' },
 	killswitch:            { s: 'main', c: chk_bool, a: 'USR1' },
 	dns_protect:           { s: 'main', c: chk_bool, a: 'USR1' },
+	webrtc_protect:        { s: 'main', c: chk_bool, a: 'USR1' },
 	// DNS of the devices (common.uc dns_choice): *_server is the address typed for 'custom'
 	dns_split:             { s: 'main', c: chk_bool, a: 'USR1' },
 	dns_direct:            { s: 'main', c: E('provider', 'google', 'cloudflare', 'quad9', 'opendns', 'shecan', 'custom'), a: 'USR1' },

@@ -391,6 +391,14 @@ comm = lists(comm);
 if (length(comm))
 	push(rules, { rule_set: comm, outbound: listed_ob });
 
+// WebRTC (uci webrtc_protect): the servers that tell a browser its public address see the VPN's one,
+// also with "only the chosen sites" (a STUN packet doesn't say which site asked). Iranian addresses
+// are matched above and stay direct.
+if (on_opt(uci, 'webrtc_protect')) {
+	push(rules, { protocol: 'stun', outbound: 'proxy' });
+	push(rules, { network: 'tcp', port: [ 3478, 5349 ], outbound: 'proxy' });
+}
+
 // Adaptive routing: domains auto-detected as blocked-for-direct (adaptive.sh) always
 // go through the proxy, regardless of selective/exclude mode (Iranian sites stay direct).
 let adaptive = opt('main', 'adaptive_routing', '0');

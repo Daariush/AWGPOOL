@@ -276,8 +276,16 @@ An upgraded configuration is converted: the Russian lists are replaced by the cl
 starter set becomes the new default).
 
 **What it doesn't do**
-- Only web traffic of the LAN (ports 80 and 443) is routed and blocked. A miner or malware on another port isn't seen.
+- Only web traffic of the LAN (ports 80 and 443) and WebRTC (below) is routed and blocked. A miner or malware on another port isn't seen.
 - A phone or browser with its own encrypted DNS (Android "Private DNS", "Secure DNS" in a browser) keeps using it.
+
+### WebRTC
+
+A site can have the browser ask a STUN server for its public address, over UDP on any port, past the web ports. With
+*Settings → Protection → Hide the real address in browsers (WebRTC)* (on by default) those packets are recognised by
+their content and go through the VPN, together with the voice and video that follow on the same connection, in both
+modes. Iranian addresses are reached directly. So calls that use STUN also go through the VPN and need a node that
+carries UDP; games and torrents without STUN still go directly.
 
 ### DNS
 
@@ -375,7 +383,7 @@ LuCI (5 tabs) ── ubus/rpcd ── vpnpoold (ucode + shell, procd)
    route   : sniff SNI → your domains → blocked lists: refused → Iran: direct
              → ready-made lists → the rest: proxy (direct in selective mode)
                                   ▲
-   nftables (table inet vpnpool): mark LAN 80/443 → fwmark 0x400000 → table 142 →
+   nftables (table inet vpnpool): mark LAN 80/443 + STUN → fwmark 0x400000 → table 142 →
    tproxy; yields to podkop; IPv6 fail-closed; per-client include/exclude
 ```
 
@@ -409,6 +417,7 @@ Everything lives in `/etc/config/vpnpool`, section `config vpnpool 'main'`.
 | `dead_filter` / `dead_filter_strikes` / `dead_filter_tries` | `1` / `3` / `3` | Service filter for the auto-pool, failed cycles before demotion, retries per cycle |
 | `ipv6` | `block` | `block` = fail-closed IPv6 guard; `off` = don't touch IPv6 |
 | `killswitch` / `dns_protect` | `0` / `0` | Fail-closed IPv4 in `exclude` mode / LAN DNS sent to outside resolvers goes through the tunnel; needed only with `dns_split` `0` |
+| `webrtc_protect` | `1` | STUN and the calls made with it go through the VPN (Iranian addresses directly); `0` = directly |
 | `dns_split` / `dns_port` | `1` / `1607` | sing-box answers the DNS of the LAN with the servers below / the local port it uses |
 | `dns_direct`, `dns_direct_proto`, `dns_direct_server` | `provider`, `udp`, — | DNS for direct sites: `provider` / `google` / `cloudflare` / `quad9` / `opendns` / `shecan` / `custom`; `udp` / `doh` / `dot`; the address for `custom` |
 | `dns_vpn`, `dns_vpn_proto`, `dns_vpn_server` | `cloudflare`, `doh`, — | DNS for sites through the VPN: the same without `provider` and `shecan` |

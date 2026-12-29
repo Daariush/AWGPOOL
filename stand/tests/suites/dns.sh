@@ -145,6 +145,24 @@ expect_true "closed for the other networks" sh -c 'nft list chain inet vpnpool d
 sh $LX/route.sh down >/dev/null 2>&1
 expect_true "gone with the routing" sh -c '! nft list table inet vpnpool'
 end
+# ---- WebRTC: STUN on any UDP port and what follows on its connection go through the VPN ----
+stun() { nft list chain inet vpnpool prerouting 2>/dev/null | grep -c '@th,96,32 0x2112a442 ct mark set ct mark | 0x00400000\|udp ct mark & 0x00400000 == 0x00400000 meta mark set\|dport { 3478, 5349 } meta mark set'; }
+lists_on
+ways() { gen | jq -c '[.route.rules[] | select(.protocol=="stun" or .port==[3478,5349]) | .outbound]'; }
+up
+begin "dns/webrtc-goes-through-the-vpn"
+expect_eq "rc" "$URC" 0
+expect_eq "the connection of a STUN packet is marked, TURN over TCP too" "$(stun)" 3
+expect_eq "to the VPN" "$(ways)" '["proxy","proxy"]'
+expect_jq "Iranian addresses are decided first" "$(gen)" '[.route.rules[] | if .protocol=="stun" then "stun" elif (.rule_set // [] | index("geoip-ir")) then "ir" else empty end]==["ir","stun"]'
+uci set vpnpool.main.mode=selective; uci commit vpnpool
+expect_eq "also with only the chosen sites" "$(ways)" '["proxy","proxy"]'
+uci set vpnpool.main.mode=exclude; uci set vpnpool.main.webrtc_protect=0; uci commit vpnpool; up
+expect_eq "off: no marks" "$URC $(stun)" "0 0"
+expect_eq "off: no rules" "$(ways)" '[]'
+uci delete vpnpool.main.webrtc_protect; uci commit vpnpool; up
+expect_eq "a configuration without the option: on" "$(stun)" 3
+end
 begin "dns/redirect-only-when-it-can-be-answered"
 : > /tmp/vpnpool/.dns_down; up
 expect_true "not while the chosen server is silent" sh -c '! nft list chain inet vpnpool dns'
@@ -204,5 +222,6 @@ expect_eq "IPv6" "$(try '{"dns_direct_server":"[2620:fe::fe]:53"}')" ok
 end
 rcall status
 begin "dns/status"
+expect_jq "WebRTC: on by itself" "$R" '.settings.webrtc_protect==true'
 expect_jq "the choices" "$R" '.settings | .dns_split==true and .dns_vpn=="custom" and .dns_vpn_proto=="doh" and .dns_direct_server=="[2620:fe::fe]:53"'
 end

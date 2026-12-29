@@ -1820,479 +1820,487 @@ msgstr "Маршруты"
 msgid "Choose what goes through the VPN. Changes apply after \"Save\"."
 msgstr "Выберите, что идёт через VPN. Изменения применяются после «Сохранить»."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:92
+#: files/www/luci-static/resources/view/vpnpool/settings.js:93
 msgid "Plain (UDP)"
 msgstr "Обычный (UDP)"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:92
+#: files/www/luci-static/resources/view/vpnpool/settings.js:93
 msgid "Encrypted, DNS over HTTPS (DoH)"
 msgstr "Зашифрованный, DNS over HTTPS (DoH)"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:92
+#: files/www/luci-static/resources/view/vpnpool/settings.js:93
 msgid "Encrypted, DNS over TLS (DoT)"
 msgstr "Зашифрованный, DNS over TLS (DoT)"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:94
+#: files/www/luci-static/resources/view/vpnpool/settings.js:95
 msgid "10 minutes"
 msgstr "10 минут"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:94
+#: files/www/luci-static/resources/view/vpnpool/settings.js:95
 msgid "30 minutes"
 msgstr "30 минут"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:94
+#: files/www/luci-static/resources/view/vpnpool/settings.js:95
 msgid "1 hour"
 msgstr "1 час"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:94
+#: files/www/luci-static/resources/view/vpnpool/settings.js:95
 msgid "3 hours"
 msgstr "3 часа"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:95
+#: files/www/luci-static/resources/view/vpnpool/settings.js:96
 msgid "6 hours"
 msgstr "6 часов"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:95
+#: files/www/luci-static/resources/view/vpnpool/settings.js:96
 msgid "12 hours"
 msgstr "12 часов"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:95
+#: files/www/luci-static/resources/view/vpnpool/settings.js:96
 msgid "24 hours"
 msgstr "24 часа"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:98
+#: files/www/luci-static/resources/view/vpnpool/settings.js:99
 msgid "Everything (very large)"
 msgstr "Всё (очень много)"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:98
+#: files/www/luci-static/resources/view/vpnpool/settings.js:99
 msgid "Detailed"
 msgstr "Подробно"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:98
-#: files/www/luci-static/resources/view/vpnpool/settings.js:409
+#: files/www/luci-static/resources/view/vpnpool/settings.js:99
+#: files/www/luci-static/resources/view/vpnpool/settings.js:412
 msgid "Normal"
 msgstr "Обычный"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:99
+#: files/www/luci-static/resources/view/vpnpool/settings.js:100
 msgid "Warnings and errors"
 msgstr "Предупреждения и ошибки"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:99
+#: files/www/luci-static/resources/view/vpnpool/settings.js:100
 msgid "Errors only"
 msgstr "Только ошибки"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:99
+#: files/www/luci-static/resources/view/vpnpool/settings.js:100
 msgid "Severe errors only"
 msgstr "Только серьёзные ошибки"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:100
+#: files/www/luci-static/resources/view/vpnpool/settings.js:101
 msgid "Crashes only"
 msgstr "Только аварии"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:139
+#: files/www/luci-static/resources/view/vpnpool/settings.js:140
 msgid "The test message is sent: check Telegram."
 msgstr "Проверочное сообщение отправлено — проверьте Telegram."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:154
+#: files/www/luci-static/resources/view/vpnpool/settings.js:155
 msgid "The backup is downloaded. Nodes: %d, subscriptions: %d, favourites: %d."
 msgstr "Резервная копия скачана. Узлов: %d, подписок: %d, избранных: %d."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:168
+#: files/www/luci-static/resources/view/vpnpool/settings.js:169
 msgid "This file is too large to upload through the page: at most %d KB."
 msgstr "Этот файл слишком большой для загрузки через страницу: можно не больше %d КБ."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:182
+#: files/www/luci-static/resources/view/vpnpool/settings.js:183
 msgid "Nodes: %d"
 msgstr "Узлов: %d"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:183
+#: files/www/luci-static/resources/view/vpnpool/settings.js:184
 msgid "Subscriptions: %d"
 msgstr "Подписок: %d"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:184
+#: files/www/luci-static/resources/view/vpnpool/settings.js:185
 msgid "Favourites: %d"
 msgstr "Избранных: %d"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:185
+#: files/www/luci-static/resources/view/vpnpool/settings.js:186
 msgid "AmneziaWG and WireGuard nodes: %d"
 msgstr "Узлов AmneziaWG и WireGuard: %d"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:187
-#: files/www/luci-static/resources/view/vpnpool/settings.js:219
+#: files/www/luci-static/resources/view/vpnpool/settings.js:188
+#: files/www/luci-static/resources/view/vpnpool/settings.js:220
 msgid "The unsaved changes on this page are lost."
 msgstr "Несохранённые изменения на этой странице пропадут."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:189
+#: files/www/luci-static/resources/view/vpnpool/settings.js:190
 msgid "Restore from this backup?"
 msgstr "Восстановить из этой копии?"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:190
+#: files/www/luci-static/resources/view/vpnpool/settings.js:191
 msgid "All current settings, subscriptions and nodes are replaced by the ones from the file. The file holds:"
 msgstr "Все текущие настройки, подписки и узлы будут заменены теми, что в файле. В файле:"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:192
-#: files/www/luci-static/resources/view/vpnpool/settings.js:224
+#: files/www/luci-static/resources/view/vpnpool/settings.js:193
+#: files/www/luci-static/resources/view/vpnpool/settings.js:225
 msgid "Replace everything"
 msgstr "Заменить всё"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:199
-#: files/www/luci-static/resources/view/vpnpool/settings.js:230
+#: files/www/luci-static/resources/view/vpnpool/settings.js:200
+#: files/www/luci-static/resources/view/vpnpool/settings.js:231
 msgid "Restored. The service starts again with the restored settings."
 msgstr "Восстановлено. Служба запускается заново с восстановленными настройками."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:218
+#: files/www/luci-static/resources/view/vpnpool/settings.js:219
 msgid "The subscriptions, nodes and settings in the file are moved over to this version."
 msgstr "Подписки, узлы и настройки из файла будут перенесены в эту версию."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:221
+#: files/www/luci-static/resources/view/vpnpool/settings.js:222
 msgid "Restore the settings of an older version?"
 msgstr "Восстановить настройки прежней версии?"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:222
+#: files/www/luci-static/resources/view/vpnpool/settings.js:223
 msgid "This is a text copy of the settings saved by an older version of VPN Pool, not a backup file. All current settings, subscriptions and nodes are replaced by the ones from it."
 msgstr "Это текстовая копия настроек, сохранённая прежней версией VPN Pool, а не файл резервной копии. Все текущие настройки, подписки и узлы будут заменены данными из неё."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:247
+#: files/www/luci-static/resources/view/vpnpool/settings.js:248
 msgid "Automatic switching"
 msgstr "Автопереключение"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:248
+#: files/www/luci-static/resources/view/vpnpool/settings.js:249
 msgid "Switch to a working node automatically"
 msgstr "Переключаться на рабочий узел автоматически"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:249
+#: files/www/luci-static/resources/view/vpnpool/settings.js:250
 msgid "When the current node stops working, the router moves to the fastest working one."
 msgstr "Когда текущий узел перестаёт работать, роутер переходит на самый быстрый из рабочих."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:250
+#: files/www/luci-static/resources/view/vpnpool/settings.js:251
 msgid "Choose only among favourite nodes"
 msgstr "Выбирать только среди избранных узлов"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:251
+#: files/www/luci-static/resources/view/vpnpool/settings.js:252
 msgid "The automatic choice uses only your favourite nodes while at least one of them works."
 msgstr "Автовыбор берёт только избранные узлы, пока работает хотя бы один из них."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:252
+#: files/www/luci-static/resources/view/vpnpool/settings.js:253
 msgid "Add working nodes to favourites automatically"
 msgstr "Автоматически добавлять рабочие узлы в избранное"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:253
+#: files/www/luci-static/resources/view/vpnpool/settings.js:254
 msgid "From time to time the fastest working nodes are kept in favourites, so they stay when a subscription ends. Your own favourites are never touched."
 msgstr "Время от времени самые быстрые рабочие узлы сохраняются в избранном, чтобы остаться, когда закончится подписка. Ваше избранное не трогается."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:254
+#: files/www/luci-static/resources/view/vpnpool/settings.js:255
 msgid "How many to keep"
 msgstr "Сколько хранить"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:260
+#: files/www/luci-static/resources/view/vpnpool/settings.js:261
 msgid "Checked sites"
 msgstr "Проверяемые сайты"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:261
+#: files/www/luci-static/resources/view/vpnpool/settings.js:262
 msgid "Sites to check"
 msgstr "Сайты для проверки"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:262
+#: files/www/luci-static/resources/view/vpnpool/settings.js:263
 msgid "The sites the VPN must really open, one per line — usually the blocked ones, for example youtube.com. The automatic choice uses a node only if it opens every one of them. Empty: a general internet check."
 msgstr "Сайты, которые VPN должен действительно открывать, по одному в строке — обычно заблокированные, например youtube.com. Автовыбор берёт узел, только если он открывает каждый из них. Пусто — общая проверка интернета."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:265
+#: files/www/luci-static/resources/view/vpnpool/settings.js:266
 msgid "Set aside nodes that do not open these sites"
 msgstr "Откладывать узлы, которые не открывают эти сайты"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:266
+#: files/www/luci-static/resources/view/vpnpool/settings.js:267
 msgid "Such nodes stay in the list and can be chosen by hand, but the automatic choice skips them."
 msgstr "Такие узлы остаются в списке и их можно выбрать вручную, но автовыбор их пропускает."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:269
+#: files/www/luci-static/resources/view/vpnpool/settings.js:270
 msgid "DNS"
 msgstr "DNS"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:270
+#: files/www/luci-static/resources/view/vpnpool/settings.js:271
 msgid "DNS finds the address of a site by its name. Providers in Iran give false addresses for blocked sites, and then the site does not open even through the VPN."
 msgstr "DNS находит адрес сайта по его имени. Провайдеры в Иране дают ложные адреса заблокированных сайтов, и тогда сайт не открывается даже через VPN."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:271
+#: files/www/luci-static/resources/view/vpnpool/settings.js:272
 msgid "Use the DNS servers chosen here"
 msgstr "Использовать выбранные здесь серверы DNS"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:272
+#: files/www/luci-static/resources/view/vpnpool/settings.js:273
 msgid "For all devices that go through the VPN, while it works. Off: the router's own DNS answers everything."
 msgstr "Для всех устройств, которые идут через VPN, пока он работает. Выключено: на всё отвечает собственный DNS роутера."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:274
+#: files/www/luci-static/resources/view/vpnpool/settings.js:275
 msgid "For sites that open directly"
 msgstr "Для сайтов, которые открываются напрямую"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:274
+#: files/www/luci-static/resources/view/vpnpool/settings.js:275
 msgid "Iranian sites and everything else that goes past the VPN."
 msgstr "Иранские сайты и всё остальное, что идёт мимо VPN."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:275
+#: files/www/luci-static/resources/view/vpnpool/settings.js:276
 msgid "Internet provider"
 msgstr "Интернет-провайдер"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:276
+#: files/www/luci-static/resources/view/vpnpool/settings.js:277
 msgid "For sites that open through the VPN"
 msgstr "Для сайтов, которые открываются через VPN"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:276
+#: files/www/luci-static/resources/view/vpnpool/settings.js:277
 msgid "Asked through the VPN, so the internet provider cannot see or change the answers."
 msgstr "Запросы идут через VPN, поэтому провайдер не видит и не может подменить ответы."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:278
+#: files/www/luci-static/resources/view/vpnpool/settings.js:279
 msgid "Another server…"
 msgstr "Другой сервер…"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:282
+#: files/www/luci-static/resources/view/vpnpool/settings.js:283
 msgid "How to ask"
 msgstr "Способ запроса"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:290
+#: files/www/luci-static/resources/view/vpnpool/settings.js:291
 msgid "Server address"
 msgstr "Адрес сервера"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:291
+#: files/www/luci-static/resources/view/vpnpool/settings.js:292
 msgid "For DoH a full address, for example https://dns.example.com/dns-query. Otherwise an address like 9.9.9.9 or a name."
 msgstr "Для DoH — полный адрес, например https://dns.example.com/dns-query. Иначе — адрес вида 9.9.9.9 или имя."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:298
+#: files/www/luci-static/resources/view/vpnpool/settings.js:299
 msgid "Protection"
 msgstr "Защита"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:299
+#: files/www/luci-static/resources/view/vpnpool/settings.js:300
 msgid "Block the internet while the VPN is down"
 msgstr "Блокировать интернет, пока VPN не работает"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:300
+#: files/www/luci-static/resources/view/vpnpool/settings.js:301
 msgid "While no node works, what should go through the VPN does not go directly: with \"everything except the chosen sites\" that is the whole internet, with \"only the chosen sites\" only those sites. Off: it goes directly until a node works again."
 msgstr "Пока ни один узел не работает, то, что должно идти через VPN, не уходит напрямую: в режиме «Всё, кроме выбранных сайтов» это весь интернет, в режиме «Только выбранные сайты» — только эти сайты. Выключено — идёт напрямую, пока узел снова не заработает."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:301
+#: files/www/luci-static/resources/view/vpnpool/settings.js:302
+msgid "Hide the real address in browsers (WebRTC)"
+msgstr "Скрывать настоящий адрес в браузерах (WebRTC)"
+
+#: files/www/luci-static/resources/view/vpnpool/settings.js:303
+msgid "Sites can ask a browser for its public address past the VPN. On: these checks, and the voice and video calls that use them, go through the VPN; Iranian servers are still reached directly. Off: calls go directly, and a site can see your real address."
+msgstr "Сайты могут узнать у браузера ваш внешний адрес в обход VPN. Включено: такие проверки и звонки (голос и видео), которые ими пользуются, идут через VPN; иранские серверы по-прежнему открываются напрямую. Выключено: звонки идут напрямую, и сайт может увидеть ваш настоящий адрес."
+
+#: files/www/luci-static/resources/view/vpnpool/settings.js:304
 msgid "Send lookups to outside DNS servers through the VPN"
 msgstr "Запросы к внешним DNS-серверам — через VPN"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:302
+#: files/www/luci-static/resources/view/vpnpool/settings.js:305
 msgid "Needed only when the DNS servers above are turned off. Covers devices that ask a DNS server on the internet directly; lookups sent to the router still reach the internet provider."
 msgstr "Нужно, только если серверы DNS выше выключены. Действует для устройств, которые обращаются к серверу DNS в интернете напрямую; запросы к роутеру по-прежнему видит провайдер."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:305
+#: files/www/luci-static/resources/view/vpnpool/settings.js:308
 msgid "Telegram"
 msgstr "Telegram"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:306
+#: files/www/luci-static/resources/view/vpnpool/settings.js:309
 msgid "Send notifications"
 msgstr "Присылать уведомления"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:307
+#: files/www/luci-static/resources/view/vpnpool/settings.js:310
 msgid "About node switching, subscription ends, start and stop."
 msgstr "О переключении узлов, окончании подписок, запуске и остановке."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:308
+#: files/www/luci-static/resources/view/vpnpool/settings.js:311
 msgid "Control from Telegram"
 msgstr "Управление из Telegram"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:309
+#: files/www/luci-static/resources/view/vpnpool/settings.js:312
 msgid "Commands to the bot: status, nodes, switching, on and off. The bot obeys only your chat."
 msgstr "Команды боту: состояние, узлы, переключение, включение и выключение. Бот слушается только ваш чат."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:311
+#: files/www/luci-static/resources/view/vpnpool/settings.js:314
 msgid "Bot token"
 msgstr "Токен бота"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:311
+#: files/www/luci-static/resources/view/vpnpool/settings.js:314
 msgid "Create a bot with @BotFather and paste its token here."
 msgstr "Создайте бота в @BotFather и вставьте сюда его токен."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:315
+#: files/www/luci-static/resources/view/vpnpool/settings.js:318
 msgid "Chat"
 msgstr "Чат"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:315
+#: files/www/luci-static/resources/view/vpnpool/settings.js:318
 msgid "Your chat number (for example from @userinfobot) or a channel name like @mychannel."
 msgstr "Номер вашего чата (например, из @userinfobot) или имя канала вида @mychannel."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:318
+#: files/www/luci-static/resources/view/vpnpool/settings.js:321
 msgid "Reach Telegram through the VPN"
 msgstr "Связываться с Telegram через VPN"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:318
+#: files/www/luci-static/resources/view/vpnpool/settings.js:321
 msgid "Needed where Telegram is blocked."
 msgstr "Нужно там, где Telegram заблокирован."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:325
+#: files/www/luci-static/resources/view/vpnpool/settings.js:328
 msgid "Send a test message"
 msgstr "Отправить проверочное сообщение"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:326
+#: files/www/luci-static/resources/view/vpnpool/settings.js:329
 msgid "Uses the token and the chat typed above, even before you save them."
 msgstr "Берёт токен и чат, введённые выше, даже если они ещё не сохранены."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:332
+#: files/www/luci-static/resources/view/vpnpool/settings.js:335
 msgid "Schedule"
 msgstr "Расписание"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:333
+#: files/www/luci-static/resources/view/vpnpool/settings.js:336
 msgid "Turn on and off by the clock"
 msgstr "Включать и выключать по времени"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:333
+#: files/www/luci-static/resources/view/vpnpool/settings.js:336
 msgid "The router's time. Leave a time empty to skip that action."
 msgstr "Время роутера. Оставьте время пустым, чтобы пропустить это действие."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:334
+#: files/www/luci-static/resources/view/vpnpool/settings.js:337
 msgid "Turn on at"
 msgstr "Включать в"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:334
+#: files/www/luci-static/resources/view/vpnpool/settings.js:337
 msgid "Turn off at"
 msgstr "Выключать в"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:334
+#: files/www/luci-static/resources/view/vpnpool/settings.js:337
 msgid "Update subscriptions at"
 msgstr "Обновлять подписки в"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:342
+#: files/www/luci-static/resources/view/vpnpool/settings.js:345
 msgid "Backup"
 msgstr "Резервная копия"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:343
+#: files/www/luci-static/resources/view/vpnpool/settings.js:346
 msgid "A file with all settings, subscriptions and nodes, including the Telegram token. Keep it safe."
 msgstr "Файл со всеми настройками, подписками и узлами, включая токен Telegram. Храните его в надёжном месте."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:354
+#: files/www/luci-static/resources/view/vpnpool/settings.js:357
 msgid "Download a backup"
 msgstr "Скачать копию"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:357
+#: files/www/luci-static/resources/view/vpnpool/settings.js:360
 msgid "Restore from a file…"
 msgstr "Восстановить из файла…"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:359
+#: files/www/luci-static/resources/view/vpnpool/settings.js:362
 msgid "A text copy of the settings saved by an older version can be restored here too."
 msgstr "Здесь же можно восстановить текстовую копию настроек, сохранённую прежней версией."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:365
+#: files/www/luci-static/resources/view/vpnpool/settings.js:368
 msgid "Node check interval, s"
 msgstr "Интервал проверки узлов, с"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:368
+#: files/www/luci-static/resources/view/vpnpool/settings.js:371
 msgid "Switching threshold, ms"
 msgstr "Порог переключения, мс"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:369
+#: files/www/luci-static/resources/view/vpnpool/settings.js:372
 msgid "Keeps the router from jumping between nodes of almost the same speed."
 msgstr "Чтобы роутер не прыгал между узлами почти одинаковой скорости."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:372
+#: files/www/luci-static/resources/view/vpnpool/settings.js:375
 msgid "Failed checks in a row before a node is set aside"
 msgstr "Неудачных проверок подряд, чтобы отложить узел"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:375
+#: files/www/luci-static/resources/view/vpnpool/settings.js:378
 msgid "Attempts per check"
 msgstr "Попыток в одной проверке"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:376
+#: files/www/luci-static/resources/view/vpnpool/settings.js:379
 msgid "A node passes a check if any attempt succeeds: some nodes miss the first one."
 msgstr "Узел проходит проверку, если удалась любая попытка: некоторые узлы пропускают первую."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:379
+#: files/www/luci-static/resources/view/vpnpool/settings.js:382
 msgid "Update subscriptions every"
 msgstr "Обновлять подписки каждые"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:380
+#: files/www/luci-static/resources/view/vpnpool/settings.js:383
 msgid "More often than every 10 minutes is not allowed: providers block too frequent updates."
 msgstr "Чаще, чем раз в 10 минут, нельзя: провайдеры подписок блокируют слишком частые обновления."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:384
+#: files/www/luci-static/resources/view/vpnpool/settings.js:387
 msgid "Send the device ID of the router to subscriptions"
 msgstr "Отправлять провайдеру идентификатор устройства (HWID)"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:385
+#: files/www/luci-static/resources/view/vpnpool/settings.js:388
 msgid "Some providers limit the number of devices and give no nodes to an app that does not send its ID. The router then takes one place in that limit, like a phone."
 msgstr "Некоторые провайдеры ограничивают число устройств и не выдают узлы приложению без идентификатора. Роутер займёт в этом лимите одно место, как телефон."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:386
+#: files/www/luci-static/resources/view/vpnpool/settings.js:389
 msgid "Device ID"
 msgstr "Идентификатор устройства"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:387
+#: files/www/luci-static/resources/view/vpnpool/settings.js:390
 msgid "Made automatically. To take the place of a device the provider already knows, paste its ID here. Leave empty to make a new one."
 msgstr "Создаётся сам. Чтобы роутер занял место устройства, которое провайдер уже знает, вставьте сюда его идентификатор. Пустое поле: будет создан новый."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:393
+#: files/www/luci-static/resources/view/vpnpool/settings.js:396
 msgid "System"
 msgstr "Система"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:393
+#: files/www/luci-static/resources/view/vpnpool/settings.js:396
 msgid "System version"
 msgstr "Версия системы"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:393
+#: files/www/luci-static/resources/view/vpnpool/settings.js:396
 msgid "Device model"
 msgstr "Модель устройства"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:395
+#: files/www/luci-static/resources/view/vpnpool/settings.js:398
 msgid "Empty fields: the router's own details, shown pale in the field. Type your own if the provider expects a certain device."
 msgstr "В пустом поле уходят данные самого роутера, они видны в поле бледным текстом. Впишите свои, если провайдер ждёт определённое устройство."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:401
+#: files/www/luci-static/resources/view/vpnpool/settings.js:404
 msgid "App name for subscriptions"
 msgstr "Имя приложения для подписок"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:402
+#: files/www/luci-static/resources/view/vpnpool/settings.js:405
 msgid "Empty: the router tries the names of popular apps one by one until the subscription gives nodes. If the provider lets in only a certain app, choose it or type its name: then the router uses only that name."
 msgstr "Если поле пустое, роутер по очереди называется именами популярных приложений, пока подписка не отдаст узлы. Если провайдер пускает только определённое приложение, выберите его в списке или впишите имя: тогда роутер будет называться только им."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:404
+#: files/www/luci-static/resources/view/vpnpool/settings.js:407
 msgid "one by one"
 msgstr "по очереди"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:406
+#: files/www/luci-static/resources/view/vpnpool/settings.js:409
 msgid "Get past the provider's filtering"
 msgstr "Обходить фильтрацию провайдера"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:407
+#: files/www/luci-static/resources/view/vpnpool/settings.js:410
 msgid "Splits the start of secure connections so that simple provider filters cannot read the site name. Does not help against strong blocking."
 msgstr "Дробит начало защищённых соединений, чтобы простые фильтры провайдера не могли прочитать имя сайта. От сильной блокировки не помогает."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:408
+#: files/www/luci-static/resources/view/vpnpool/settings.js:411
 msgid "Off"
 msgstr "Выключено"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:410
+#: files/www/luci-static/resources/view/vpnpool/settings.js:413
 msgid "Strong"
 msgstr "Усиленно"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:411
+#: files/www/luci-static/resources/view/vpnpool/settings.js:414
 msgid "Block IPv6 past the VPN"
 msgstr "Блокировать IPv6 мимо VPN"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:412
+#: files/www/luci-static/resources/view/vpnpool/settings.js:415
 msgid "Devices cannot reach the internet over IPv6, so nothing leaks past the VPN."
 msgstr "Устройства не выходят в интернет по IPv6, поэтому ничего не утекает мимо VPN."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:415
+#: files/www/luci-static/resources/view/vpnpool/settings.js:418
 msgid "Log detail"
 msgstr "Подробность журнала"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:415
+#: files/www/luci-static/resources/view/vpnpool/settings.js:418
 msgid "What the log on the Diagnostics page keeps."
 msgstr "Что сохраняет журнал на странице «Диагностика»."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:417
+#: files/www/luci-static/resources/view/vpnpool/settings.js:420
 msgid "Nodes checked at once"
 msgstr "Узлов проверяется одновременно"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:418
+#: files/www/luci-static/resources/view/vpnpool/settings.js:421
 msgid "Lower it on a router with little memory."
 msgstr "Уменьшите на роутере с небольшой памятью."
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:427
+#: files/www/luci-static/resources/view/vpnpool/settings.js:430
 msgid "Advanced"
 msgstr "Дополнительно"
 
-#: files/www/luci-static/resources/view/vpnpool/settings.js:431
+#: files/www/luci-static/resources/view/vpnpool/settings.js:434
 #: files/usr/share/luci/menu.d/luci-app-vpnpool.json
 msgid "Settings"
 msgstr "Настройки"
