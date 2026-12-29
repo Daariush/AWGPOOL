@@ -88,6 +88,15 @@ up)
 		EXTRA_MARK="${EXTRA_MARK}		iifname \"$LAN_IF\" meta l4proto { tcp, udp } th dport 53 meta mark set $FWMARK
 "
 	fi
+	#  - WebRTC leak guard: a UDP packet with the STUN magic cookie (bytes 4-7, RFC 8489) marks its
+	#    connection, so the media that follows on it takes the same way as the address check; the
+	#    other UDP (games, torrents) is left alone. TCP: the ports of TURN.
+	if [ "$WEBRTC_PROTECT" = "1" ]; then
+		EXTRA_MARK="${EXTRA_MARK}		iifname \"$LAN_IF\" meta l4proto udp @th,96,32 0x2112a442 ct mark set ct mark | $FWMARK
+		iifname \"$LAN_IF\" meta l4proto udp ct mark & $FWMARK == $FWMARK meta mark set $FWMARK
+		iifname \"$LAN_IF\" meta l4proto tcp th dport { 3478, 5349 } meta mark set $FWMARK
+"
+	fi
 	if [ "$KILLSWITCH" = "1" ] && [ "$MODE" = "exclude" ]; then
 		EXTRA_MARK="${EXTRA_MARK}		iifname \"$LAN_IF\" meta l4proto tcp meta mark set $FWMARK
 		iifname \"$LAN_IF\" meta l4proto udp meta mark set $FWMARK

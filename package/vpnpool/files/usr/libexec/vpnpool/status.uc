@@ -440,6 +440,7 @@ printf('%J\n', {
 		ipv6: o('ipv6', 'block'),
 		killswitch: o('killswitch', '0') == '1',
 		dns_protect: o('dns_protect', '0') == '1',
+		webrtc_protect: o('webrtc_protect', '1') != '0',
 		dns_split: o('dns_split', '1') != '0',
 		dns_direct: o('dns_direct', DNS_DEFAULT.direct),
 		dns_direct_proto: o('dns_direct_proto', DNS_PROTO_DEFAULT.direct),

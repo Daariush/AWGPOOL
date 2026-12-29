@@ -299,6 +299,10 @@ KILLSWITCH=$(uci -q get vpnpool.main.killswitch); [ -n "$KILLSWITCH" ] || KILLSW
 # DNS-leak guard: route LAN DNS aimed at PUBLIC resolvers (dport 53, non-local dst)
 # through the tunnel instead of letting it egress directly. Default off (opt-in).
 DNS_PROTECT=$(uci -q get vpnpool.main.dns_protect); [ -n "$DNS_PROTECT" ] || DNS_PROTECT=0
+# WebRTC leak guard: browsers ask STUN servers for their public address over UDP on any port, past
+# the 80/443 rules. On unless '0': route.sh and generator.uc send STUN and the calls made with it
+# through the VPN.
+WEBRTC_PROTECT=$(uci -q get vpnpool.main.webrtc_protect); [ "$WEBRTC_PROTECT" = 0 ] || WEBRTC_PROTECT=1
 # DNS of the devices goes to sing-box (generator.uc "dns-in"): on unless '0'. DNS_DOWN: the daemon
 # found that the DNS chosen for the VPN does not answer - the devices use the router's DNS.
 DNS_SPLIT=$(uci -q get vpnpool.main.dns_split); [ "$DNS_SPLIT" = 0 ] || DNS_SPLIT=1

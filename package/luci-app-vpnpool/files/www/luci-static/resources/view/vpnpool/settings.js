@@ -58,6 +58,7 @@ var FIELDS = [
 	{ f: 'dns_vpn_proto', o: 'dns.dns_vpn_proto', t: 'str', v: sv('dns_vpn_proto', 'doh') },
 	{ f: 'dns_vpn_server', o: 'dns.dns_vpn_server', t: 'str', v: sv('dns_vpn_server', '') },
 	{ f: 'killswitch', o: 'protect.killswitch', t: 'bool', v: bool('killswitch', false) },
+	{ f: 'webrtc_protect', o: 'protect.webrtc_protect', t: 'bool', v: bool('webrtc_protect', true) },
 	{ f: 'dns_protect', o: 'protect.dns_protect', t: 'bool', v: bool('dns_protect', false) },
 	{ f: 'telegram_enabled', o: 'telegram.telegram_enabled', t: 'bool', v: bool('telegram_enabled', false) },
 	{ f: 'telegram_control', o: 'telegram.telegram_control', t: 'bool', v: bool('telegram_control', false) },
@@ -298,6 +299,8 @@ return view.extend({
 		s = m.section(form.NamedSection, 'protect', 'protect', _('Protection'));
 		s.option(form.Flag, 'killswitch', _('Block the internet while the VPN is down'),
 			_('While no node works, what should go through the VPN does not go directly: with "everything except the chosen sites" that is the whole internet, with "only the chosen sites" only those sites. Off: it goes directly until a node works again.'));
+		s.option(form.Flag, 'webrtc_protect', _('Hide the real address in browsers (WebRTC)'),
+			_('Sites can ask a browser for its public address past the VPN. On: these checks, and the voice and video calls that use them, go through the VPN; Iranian servers are still reached directly. Off: calls go directly, and a site can see your real address.'));
 		s.option(form.Flag, 'dns_protect', _('Send lookups to outside DNS servers through the VPN'),
 			_('Needed only when the DNS servers above are turned off. Covers devices that ask a DNS server on the internet directly; lookups sent to the router still reach the internet provider.'));
 

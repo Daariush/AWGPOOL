@@ -82,6 +82,9 @@ config vpnpool 'main'
 	# DNS-leak guard: route LAN DNS aimed at outside resolvers through the tunnel (opt-in; only
 	# matters with dns_split '0')
 	option dns_protect '0'
+	# WebRTC leak guard: the check a browser makes for its public address (STUN, any UDP port) and
+	# the calls that follow go through the tunnel; to Iranian addresses directly. '0' = directly.
+	option webrtc_protect '1'
 	# Per-client routing: all | exclude (listed bypass) | include (only listed).
 	# Clients are IPv4 addresses, e.g.:  list client '192.168.1.50'
 	option client_mode 'all'

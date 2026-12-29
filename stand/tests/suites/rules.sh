@@ -19,20 +19,20 @@ srs "$RW/good.srs" one.example
 lists_on() { mkdir -p "$RD"; for f in $(ucode $LX/model.uc lists); do cp "$RW/good.srs" "$RD/$f.srs"; done; }
 order() {   # the routing rules in order, one word each (without sniffing and the test inbounds)
 	jq -r '.route.rules[] | select(.inbound == null and (.action == null or .action == "reject"))
-		| if .action == "reject" then "reject" else "\((.rule_set // .domain_suffix)[0])>\(.outbound)" end' | tr '\n' ' '
+		| if .action == "reject" then "reject" else "\((.rule_set // .domain_suffix // [ .protocol // "turn" ])[0])>\(.outbound)" end' | tr '\n' ' '
 }
 
 # ---- generator ----
 reset_state
 _g=$(gen)
 begin "rules/no-files-yet"
-expect_eq "no rule-sets, .ir direct" "$(printf '%s' "$_g" | order)" ".ir>direct "
+expect_eq "no rule-sets, .ir direct" "$(printf '%s' "$_g" | order)" ".ir>direct stun>proxy turn>proxy "
 expect_jq "no list named, the rest through the VPN" "$_g" '(.route.rule_set // []) == [] and .route.final=="proxy"'
 expect_jq "counted" "$(ucode $LX/model.uc lists-state)" '.present==0 and .needed==8'
 end
 lists_on; _g=$(gen)
 begin "rules/default-config"
-expect_eq "order" "$(printf '%s' "$_g" | order)" "reject .ir>direct geosite-ir>direct "
+expect_eq "order" "$(printf '%s' "$_g" | order)" "reject .ir>direct geosite-ir>direct stun>proxy turn>proxy "
 expect_jq "the block rule names all six lists, refused at once every time" "$_g" \
 	'[.route.rules[] | select(.action=="reject")] | length==1 and (.[0].rule_set|length)==6 and .[0].no_drop==true'
 expect_jq "both Iranian lists, sites and addresses" "$_g" 'any(.route.rules[]; .outbound=="direct" and .rule_set==["geosite-ir","geoip-ir"])'
@@ -41,12 +41,12 @@ end
 uci set vpnpool.main.mode=selective; uci add_list vpnpool.routing.domain=own.example; uci add_list vpnpool.routing.community=telegram; uci commit vpnpool
 lists_on; _g=$(gen)
 begin "rules/selective"
-expect_eq "own sites, blocking, Iran, lists" "$(printf '%s' "$_g" | order)" "own.example>proxy reject .ir>direct geosite-ir>direct geosite-telegram>proxy "
+expect_eq "own sites, blocking, Iran, lists" "$(printf '%s' "$_g" | order)" "own.example>proxy reject .ir>direct geosite-ir>direct geosite-telegram>proxy stun>proxy turn>proxy "
 expect_jq "the rest direct" "$_g" '.route.final=="direct"'
 end
 for o in iran_direct block_ads block_malware block_phishing block_cryptominers; do uci set "vpnpool.main.$o=0"; done; uci commit vpnpool
 begin "rules/all-switched-off"
-expect_eq "only the own site and the list" "$(gen | order)" "own.example>proxy geosite-telegram>proxy "
+expect_eq "only the own site, the list and WebRTC" "$(gen | order)" "own.example>proxy geosite-telegram>proxy stun>proxy turn>proxy "
 end
 
 # ---- where a connection goes: the real sing-box ----

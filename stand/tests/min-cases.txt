@@ -15,4 +15,4 @@ engine 72
 awg 58
 migrate 34
 rules 15
-dns 15
+dns 16
