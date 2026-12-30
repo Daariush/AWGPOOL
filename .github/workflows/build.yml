@@ -167,12 +167,29 @@ jobs:
           git repack -ad || true
           git gc --prune=now || true
 
+      # The build script of openwrt/gh-action-sdk (pinned) in the SDK image, without the action: its
+      # first step (setup.sh) downloads the SDK again from an OpenWrt mirror that refuses GitHub since
+      # 2026-12-29 (401), and the action has no option for another server. The image already holds the
+      # unpacked SDK, so setup.sh is removed; the script skips it then.
       - name: Build packages (OpenWrt SDK)
-        uses: openwrt/gh-action-sdk@main
         env:
           ARCH: ${{ matrix.arch }}
-          FEEDNAME: vpnpool_feed
-          PACKAGES: vpnpool luci-app-vpnpool
+          SDK_ACTION: f5813d30eeef3534b58ac7e79c5d8842b6035434
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/entrypoint.sh" \
+            "https://raw.githubusercontent.com/openwrt/gh-action-sdk/$SDK_ACTION/entrypoint.sh"
+          sudo chown -R 1000:1000 "$GITHUB_WORKSPACE"
+          rc=0
+          docker run --rm \
+            --env FEEDNAME=vpnpool_feed \
+            --env PACKAGES="vpnpool luci-app-vpnpool" \
+            -v "$GITHUB_WORKSPACE:/artifacts" \
+            -v "$GITHUB_WORKSPACE:/feed" \
+            -v "$RUNNER_TEMP/entrypoint.sh:/entrypoint.sh:ro" \
+            --entrypoint bash "ghcr.io/openwrt/sdk:$ARCH" \
+            -c 'test -d staging_dir && rm -f setup.sh && exec bash /entrypoint.sh' || rc=$?
+          sudo chown -R --reference="$GITHUB_WORKSPACE/.." "$GITHUB_WORKSPACE"
+          exit $rc
 
       # .ipk: vpnpool_1.5.0-r1_all.ipk     .apk: vpnpool-1.5.0-r1.apk
       # + the Russian translation built by luci.mk from package/luci-app-vpnpool/po/ru:
